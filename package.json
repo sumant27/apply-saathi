@@ -1,0 +1,37 @@
+{
+  "name": "apply-saathi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node release.mjs",
+    "lint": "eslint src",
+    "test": "node --test tests/unit/*.test.js"
+  },
+  "dependencies": {
+    "@expo-google-fonts/anek-latin": "^0.4.2",
+    "@expo-google-fonts/gelasio": "^0.4.1",
+    "@expo-google-fonts/noto-sans": "^0.4.2",
+    "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
+    "@expo-google-fonts/noto-sans-gurmukhi": "^0.4.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "docx": "^9.24.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "pdfmake": "^0.3.17",
+    "preact": "^10.29.8",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.15.1",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.3"
+  },
+  "description": "CV, openings and applying: a Chrome extension for laptops and a web page for phones. No server."
+}

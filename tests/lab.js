@@ -1,0 +1,11 @@
+import { cvPdf, letterPdf, setFontBase } from '../src/docs/pdf.js';
+import { cvWord, letterWord } from '../src/docs/word.js';
+import * as read from '../src/docs/read.js';
+import * as profile from '../src/core/profile.js';
+import * as tailor from '../src/core/tailor.js';
+import { jobFromText } from '../src/core/parse-job.js';
+import { b64, unb64 } from '../src/core/util.js';
+import * as cvparse from '../src/core/parse-cv.js';
+setFontBase('/static/fonts/');
+read.setLibBase('/static/');
+window.lab = { cvPdf, letterPdf, cvWord, letterWord, read, profile, tailor, jobFromText, b64, unb64, cvparse, ready: true };
