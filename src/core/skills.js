@@ -114,38 +114,38 @@ export const FAMILIES = {
   teacher: {
     en: 'Teaching',
     hi: 'Teaching',
-    rx: /\b(teacher|teaching|educator|faculty|lecturer|professor|tutor|pgt|tgt|prt|ntt|principal|instructor|academic coordinator|montessori)\b/i
+    rx: /\b(teachers?|teaching|educators?|faculty|lecturers?|professors?|tutors?|pgt|tgt|prt|ntt|(?:vice )?principal|instructors?|academic coordinator|montessori)\b/i
   },
   it: {
     en: 'IT and software',
     hi: 'IT aur software',
-    rx: /\b(developer|software|programmer|sde|devops|data (engineer|analyst|scientist)|full[ -]?stack|front[ -]?end|back[ -]?end|qa engineer|test(er| engineer)|cloud|sysadmin|system admin|network engineer|it support|database|machine learning|ai engineer|web designer|cyber|support engineer)\b/i
+    rx: /\b(developers?|(?:web|app|software) develop\w*|software|programmers?|sde|devops|data (engineer|analyst|scientist)s?|full[ -]?stack|front[ -]?end|back[ -]?end|(?:qa|quality assurance) (?:engineer|analyst|tester|lead)|test(ers?| engineers?)|cloud|sysadmin|system admin\w*|network engineers?|it support|database|machine learning|ai engineers?|web designers?|cyber ?\w*|support engineers?)\b/i
   },
   office: {
     en: 'Office and admin',
     hi: 'Office aur admin',
-    rx: /\b(office|admin|administrat|assistant|receptionist|front desk|data entry|clerk|coordinator|secretary|back office|executive assistant|customer (service|support|care)|call cent|telecaller|computer operator)\b/i
+    rx: /\b(office|admin|administrat\w*|assistants?|reception\w*|front desk|data entry|clerks?|clerical|co-?ordinators?|secretar\w*|back office|customer (service|support|care)|call cent\w*|telecall\w*|computer operators?)\b/i
   },
   finance: {
     en: 'Accounts and finance',
     hi: 'Accounts aur finance',
-    rx: /\b(account(s|ant|ing)?|finance|financial|audit|tax|payroll|bank|credit|billing|bookkeep|treasury)\b/i
+    rx: /\b(account(s|ants?|ing|ancy)?|finance|financial|audit\w*|tax(?:es|ation)?|payroll|bank\w*|credit|billing|book-?keep\w*|treasury)\b/i
   },
   sales: {
     en: 'Sales and marketing',
     hi: 'Sales aur marketing',
-    rx: /\b(sales|marketing|business development|brand|seo|social media|content|retail|store|merchandis)\b/i
+    rx: /\b(sales\w*|marketing|business development|brand|seo|social media|content|retail|stores?|merchandis\w*|promoters?)\b/i
   },
   health: {
     en: 'Healthcare',
     hi: 'Healthcare',
-    rx: /\b(nurse|nursing|doctor|medical|pharma|physio|lab technician|patient|clinic|hospital|caregiver|psw|dental|health)\b/i
+    rx: /\b(nurses?|nursing|doctors?|medical|pharma\w*|physio\w*|lab technicians?|patients?|clinic\w*|hospitals?|caregivers?|psw|dental|dentists?|health\w*|anm|gnm)\b/i
   },
-  hr: { en: 'HR', hi: 'HR', rx: /\b(hr|human resources?|recruit|talent acquisition|people operations)\b/i },
+  hr: { en: 'HR', hi: 'HR', rx: /\b(hr|human resources?|recruit\w*|talent acquisition|people operations)\b/i },
   engineer: {
     en: 'Engineering and trades',
     hi: 'Engineering aur technical kaam',
-    rx: /\b(civil|mechanical|electrical|site engineer|production|maintenance|technician|electrician|welder|machinist|draughtsman|autocad|quality (control|engineer|inspector)|supervisor|plumber|hvac)\b/i
+    rx: /\b(civil|mechanical|electrical|site engineers?|production|maintenance|technicians?|electricians?|welders?|fitters?|mechanics?|machinists?|dra(?:ughts|fts)man|autocad|quality (control|engineer|inspector)|supervisors?|plumbers?|carpenters?|hvac)\b/i
   },
   manager: {
     en: 'Senior management',
@@ -155,7 +155,7 @@ export const FAMILIES = {
   service: {
     en: 'Warehouse, driving, hotel and retail',
     hi: 'Warehouse, driving, hotel aur retail',
-    rx: /\b(warehouse|driver|forklift|picker|packer|cook|chef|kitchen|server|barista|cashier|housekeep|cleaner|security guard|labou?rer|general labou?r|hotel)\b/i
+    rx: /\b(warehouse|drivers?|driving|forklift|pickers?|packers?|cooks?|chefs?|kitchen|servers?|waiters?|waitress|barista|cashiers?|housekeep\w*|cleaners?|security guards?|labou?rers?|general labou?r|hotel|peon|helpers?)\b/i
   },
   other: { en: 'Something else', hi: 'Kuch aur', rx: /$^/ }
 };

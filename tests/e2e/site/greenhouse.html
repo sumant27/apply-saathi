@@ -1,6 +1,182 @@
-<!doctype html><html><head><meta charset="utf-8"><title>PGT Mathematics at Example Heights</title><style>body{font:16px sans-serif;max-width:720px;margin:30px auto}.f{margin:16px 0}label{display:block}input,textarea,select{width:100%;padding:8px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden}.opts{border:1px solid #999}.opts div{padding:6px}</style></head><body><h1>PGT Mathematics</h1><p>Example Heights, Mohali</p>
-<form id="application-form" method="post" enctype="multipart/form-data" action="/exampleheights/jobs/101"><div class="f"><label for="first_name">First Name<span>*</span></label><input id="first_name" name="first_name" type="text" aria-required="true" autocomplete="given-name"></div><div class="f"><label for="last_name">Last Name<span>*</span></label><input id="last_name" name="last_name" type="text" aria-required="true"></div><div class="f"><label for="email">Email<span>*</span></label><input id="email" name="email" type="text" aria-required="true"></div><div class="f"><label id="country-label" for="country">Country<span>*</span></label><div class="select__control"><input id="country" role="combobox" aria-labelledby="country-label" aria-required="true" autocomplete="off"></div><div id="clist"></div></div><div class="f"><label for="phone">Phone<span>*</span></label><input id="phone" name="phone" type="tel" aria-required="true"></div>
-<div class="f" role="group" aria-labelledby="rl"><div id="rl">Resume/CV<span>*</span></div><button type="button">Attach</button><label class="visually-hidden" for="resume">Attach</label><input class="visually-hidden" id="resume" name="resume" type="file" accept=".pdf,.doc,.docx,.txt,.rtf"></div><div class="f" role="group" aria-labelledby="cl"><div id="cl">Cover Letter</div><button type="button">Attach</button><label class="visually-hidden" for="cover_letter">Attach</label><input class="visually-hidden" id="cover_letter" name="cover_letter" type="file" accept=".pdf,.doc,.docx,.txt,.rtf"></div>
-<div class="f"><label for="q1">LinkedIn Profile</label><input id="q1" name="q1" type="text"></div><div class="f"><label for="q2">Why do you want to teach at our school?<span>*</span></label><textarea id="q2" name="q2" aria-required="true"></textarea></div><div class="f"><label for="q3">What is your expected monthly salary?<span>*</span></label><input id="q3" name="q3" type="text" aria-required="true"></div><fieldset class="f"><legend>Are you legally authorized to work in India?*</legend><label><input type="radio" name="q4" value="1"> Yes</label><label><input type="radio" name="q4" value="0"> No</label></fieldset><div class="f"><label for="q5">How did you hear about this job?</label><select id="q5" name="q5"><option value="">Select...</option><option>Friend</option><option>LinkedIn</option></select></div><fieldset class="f" id="ats"><legend>Which boards have you taught? *</legend><div><input type="checkbox" id="c1" name="boards[]"><label for="c1">CBSE</label></div><div><input type="checkbox" id="c2" name="boards[]"><label for="c2">ICSE</label></div><div><input type="checkbox" id="c3" name="boards[]"><label for="c3">Cambridge</label></div></fieldset><div class="f"><label id="rl2">Are you willing to relocate?<span>*</span></label><div><div class="select__control"><input role="combobox" aria-labelledby="rl2" id="relo"></div><input required tabindex="-1" id="ghost" style="opacity:0;pointer-events:none;height:10px"></div></div><div class="f"><label for="q6">Which classes have you taught?</label><input id="q6" name="q6" type="text"></div><div style="position:absolute;left:-9999px" aria-hidden="true"><label for="hp">Leave this field blank</label><input id="hp" name="website_hp" type="text"></div><div class="f"><label><input type="checkbox" name="agree" required> I agree to the privacy policy</label></div><button type="submit">Submit application</button></form>
-<script>{const relo=document.getElementById('relo'),box=relo.closest('.select__control'),rl=document.createElement('div');box.after(rl);relo.addEventListener('mousedown',()=>rl.replaceChildren(...['Yes','No'].map(o=>{const d=document.createElement('div');d.setAttribute('role','option');d.textContent=o;d.onclick=()=>{box.querySelector('.select__single-value')?.remove();const s=document.createElement('div');s.className='select__single-value';s.textContent=o;box.prepend(s);rl.replaceChildren();document.getElementById('ghost').remove()};return d})))}
-{const i=document.getElementById('country'),l=document.getElementById('clist');const O=['Afghanistan','British Indian Ocean Territory','Canada','India','Indonesia'];const draw=()=>{l.className='opts';l.replaceChildren(...O.filter(o=>o.toLowerCase().includes(i.value.toLowerCase())).map(o=>{const d=document.createElement('div');d.setAttribute('role','option');d.textContent=o;d.onclick=()=>{const c=i.closest('.select__control');c.querySelector('.select__single-value')?.remove();const s=document.createElement('div');s.className='select__single-value';s.textContent=o;c.prepend(s);i.value='';l.replaceChildren();l.className='';window.picked=o};return d}))};i.addEventListener('mousedown',draw);i.addEventListener('input',draw);const tracked={};for(const e of document.querySelectorAll('input[type=text],input[type=tel],textarea'))e.addEventListener('input',()=>{tracked[e.id]=e.value});window.tracked=tracked}</script></body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PGT Mathematics at Example Heights</title>
+    <style>
+      body {
+        font: 16px sans-serif;
+        max-width: 720px;
+        margin: 30px auto;
+      }
+      .f {
+        margin: 16px 0;
+      }
+      label {
+        display: block;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 8px;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .opts {
+        border: 1px solid #999;
+      }
+      .opts div {
+        padding: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PGT Mathematics</h1>
+    <p>Example Heights, Mohali</p>
+    <form id="application-form" method="post" enctype="multipart/form-data" action="/exampleheights/jobs/101">
+      <div class="f">
+        <label for="first_name">First Name<span>*</span></label
+        ><input id="first_name" name="first_name" type="text" aria-required="true" autocomplete="given-name" />
+      </div>
+      <div class="f">
+        <label for="last_name">Last Name<span>*</span></label
+        ><input id="last_name" name="last_name" type="text" aria-required="true" />
+      </div>
+      <div class="f">
+        <label for="email">Email<span>*</span></label
+        ><input id="email" name="email" type="text" aria-required="true" />
+      </div>
+      <div class="f">
+        <label id="country-label" for="country">Country<span>*</span></label>
+        <div class="select__control">
+          <input id="country" role="combobox" aria-labelledby="country-label" aria-required="true" autocomplete="off" />
+        </div>
+        <div id="clist"></div>
+      </div>
+      <div class="f">
+        <label for="phone">Phone<span>*</span></label
+        ><input id="phone" name="phone" type="tel" aria-required="true" />
+      </div>
+      <div class="f" role="group" aria-labelledby="rl">
+        <div id="rl">Resume/CV<span>*</span></div>
+        <button type="button">Attach</button><label class="visually-hidden" for="resume">Attach</label
+        ><input class="visually-hidden" id="resume" name="resume" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" />
+      </div>
+      <div class="f" role="group" aria-labelledby="cl">
+        <div id="cl">Cover Letter</div>
+        <button type="button">Attach</button><label class="visually-hidden" for="cover_letter">Attach</label
+        ><input class="visually-hidden" id="cover_letter" name="cover_letter" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" />
+      </div>
+      <div class="f"><label for="q1">LinkedIn Profile</label><input id="q1" name="q1" type="text" /></div>
+      <div class="f">
+        <label for="q2">Why do you want to teach at our school?<span>*</span></label
+        ><textarea id="q2" name="q2" aria-required="true"></textarea>
+      </div>
+      <div class="f">
+        <label for="q3">What is your expected monthly salary?<span>*</span></label
+        ><input id="q3" name="q3" type="text" aria-required="true" />
+      </div>
+      <fieldset class="f">
+        <legend>Are you legally authorized to work in India?*</legend>
+        <label><input type="radio" name="q4" value="1" /> Yes</label><label><input type="radio" name="q4" value="0" /> No</label>
+      </fieldset>
+      <div class="f">
+        <label for="q5">How did you hear about this job?</label
+        ><select id="q5" name="q5">
+          <option value="">Select...</option>
+          <option>Friend</option>
+          <option>LinkedIn</option>
+        </select>
+      </div>
+      <fieldset class="f" id="ats">
+        <legend>Which boards have you taught? *</legend>
+        <div><input type="checkbox" id="c1" name="boards[]" /><label for="c1">CBSE</label></div>
+        <div><input type="checkbox" id="c2" name="boards[]" /><label for="c2">ICSE</label></div>
+        <div><input type="checkbox" id="c3" name="boards[]" /><label for="c3">Cambridge</label></div>
+      </fieldset>
+      <div class="f">
+        <label id="rl2">Are you willing to relocate?<span>*</span></label>
+        <div>
+          <div class="select__control"><input role="combobox" aria-labelledby="rl2" id="relo" /></div>
+          <input required tabindex="-1" id="ghost" style="opacity: 0; pointer-events: none; height: 10px" />
+        </div>
+      </div>
+      <div class="f"><label for="q6">Which classes have you taught?</label><input id="q6" name="q6" type="text" /></div>
+      <div style="position: absolute; left: -9999px" aria-hidden="true">
+        <label for="hp">Leave this field blank</label><input id="hp" name="website_hp" type="text" />
+      </div>
+      <div class="f">
+        <label><input type="checkbox" name="agree" required /> I agree to the privacy policy</label>
+      </div>
+      <button type="submit">Submit application</button>
+    </form>
+    <script>
+      {
+        const relo = document.getElementById('relo'),
+          box = relo.closest('.select__control'),
+          rl = document.createElement('div');
+        box.after(rl);
+        relo.addEventListener('mousedown', () =>
+          rl.replaceChildren(
+            ...['Yes', 'No'].map(o => {
+              const d = document.createElement('div');
+              d.setAttribute('role', 'option');
+              d.textContent = o;
+              d.onclick = () => {
+                box.querySelector('.select__single-value')?.remove();
+                const s = document.createElement('div');
+                s.className = 'select__single-value';
+                s.textContent = o;
+                box.prepend(s);
+                rl.replaceChildren();
+                document.getElementById('ghost').remove();
+              };
+              return d;
+            })
+          )
+        );
+      }
+      {
+        const i = document.getElementById('country'),
+          l = document.getElementById('clist');
+        const O = ['Afghanistan', 'British Indian Ocean Territory', 'Canada', 'India', 'Indonesia'];
+        const draw = () => {
+          l.className = 'opts';
+          l.replaceChildren(
+            ...O.filter(o => o.toLowerCase().includes(i.value.toLowerCase())).map(o => {
+              const d = document.createElement('div');
+              d.setAttribute('role', 'option');
+              d.textContent = o;
+              d.onclick = () => {
+                const c = i.closest('.select__control');
+                c.querySelector('.select__single-value')?.remove();
+                const s = document.createElement('div');
+                s.className = 'select__single-value';
+                s.textContent = o;
+                c.prepend(s);
+                i.value = '';
+                l.replaceChildren();
+                l.className = '';
+                window.picked = o;
+              };
+              return d;
+            })
+          );
+        };
+        i.addEventListener('mousedown', draw);
+        i.addEventListener('input', draw);
+        const tracked = {};
+        for (const e of document.querySelectorAll('input[type=text],input[type=tel],textarea'))
+          e.addEventListener('input', () => {
+            tracked[e.id] = e.value;
+          });
+        window.tracked = tracked;
+      }
+    </script>
+  </body>
+</html>

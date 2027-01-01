@@ -1,7 +1,37 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Maths Lead @ KohoLike</title><style>body{font:16px sans-serif;max-width:720px;margin:30px auto}.e{margin:16px 0}.hide{display:none}._option_x{padding:6px 18px}._active_x{background:#234;color:#fff}</style></head><body><h1>Maths Lead</h1><div role="tablist"><button role="tab">Overview</button><button role="tab">Application</button></div><div role="tabpanel" id="panel"><p>Fetching application form</p></div>
-<script>
-// Shaped after a real Ashby form seen on 1 January 2027: an "autofill" box first, Yes/No as plain buttons, a hint line between question and answers
-setTimeout(() => { document.getElementById('panel').innerHTML = `
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Maths Lead @ KohoLike</title>
+    <style>
+      body {
+        font: 16px sans-serif;
+        max-width: 720px;
+        margin: 30px auto;
+      }
+      .e {
+        margin: 16px 0;
+      }
+      .hide {
+        display: none;
+      }
+      ._option_x {
+        padding: 6px 18px;
+      }
+      ._active_x {
+        background: #234;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Maths Lead</h1>
+    <div role="tablist"><button role="tab">Overview</button><button role="tab">Application</button></div>
+    <div role="tabpanel" id="panel"><p>Fetching application form</p></div>
+    <script>
+      // Shaped after a real Ashby form seen on 1 January 2027: an "autofill" box first, Yes/No as plain buttons, a hint line between question and answers
+      setTimeout(() => {
+        document.getElementById('panel').innerHTML = `
 <div class="pane"><input type="file" class="hide" id="auto"><div><div><svg width="20" height="20"></svg><h3>Autofill from resume</h3></div><p>Upload your resume here to autofill key application fields.</p><button type="button">Upload file</button></div></div>
 <div><div class="e"><label for="_systemfield_name">Name<span>*</span></label><div><input id="_systemfield_name" name="_systemfield_name" type="text" placeholder="Type here..." required></div></div>
 <div class="e"><label for="_systemfield_email">Email*</label><div><input id="_systemfield_email" name="_systemfield_email" type="email" placeholder="hello@example.com..." required></div></div>
@@ -13,9 +43,37 @@ setTimeout(() => { document.getElementById('panel').innerHTML = `
 <div class="e"><label for="sal">What are your minimum base salary expectations?*</label><input id="sal" type="number" required></div>
 <div class="e"><label for="li">LinkedIn URL</label><input id="li" type="text" placeholder="Type here..."></div><div class="e"><label for="web">Website</label><input id="web" type="text" placeholder="Type here..."></div></div>
 <button type="button" id="send"><span>Submit Application</span></button>`;
-  for (const g of document.querySelectorAll('._yesno_x')) for (const b of g.querySelectorAll('button')) b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('_active_x', x === b)); g.querySelector('input').checked = b.textContent === 'Yes'; g.dataset.answer = b.textContent; };
-  const P = ['Alberta', 'British Columbia', 'Ontario', 'Punjab', 'Quebec'], i = document.getElementById('prov'), l = document.getElementById('plist');
-  i.addEventListener('input', () => l.replaceChildren(...P.filter(p => i.value && p.toLowerCase().includes(i.value.toLowerCase())).map(p => { const d = document.createElement('div'); d.setAttribute('role', 'option'); d.textContent = p; d.onclick = () => { i.value = p; l.replaceChildren(); window.prov = p; }; return d; })));
-  document.getElementById('send').onclick = () => fetch(location.href, { method: 'POST', body: document.getElementById('elig-box').dataset.answer || '' }).then(() => { document.getElementById('panel').innerHTML = '<h2>Success</h2><p>Your application was successfully submitted. We will be in touch.</p>'; });
-}, 1100);
-</script></body></html>
+        for (const g of document.querySelectorAll('._yesno_x'))
+          for (const b of g.querySelectorAll('button'))
+            b.onclick = () => {
+              g.querySelectorAll('button').forEach(x => x.classList.toggle('_active_x', x === b));
+              g.querySelector('input').checked = b.textContent === 'Yes';
+              g.dataset.answer = b.textContent;
+            };
+        const P = ['Alberta', 'British Columbia', 'Ontario', 'Punjab', 'Quebec'],
+          i = document.getElementById('prov'),
+          l = document.getElementById('plist');
+        i.addEventListener('input', () =>
+          l.replaceChildren(
+            ...P.filter(p => i.value && p.toLowerCase().includes(i.value.toLowerCase())).map(p => {
+              const d = document.createElement('div');
+              d.setAttribute('role', 'option');
+              d.textContent = p;
+              d.onclick = () => {
+                i.value = p;
+                l.replaceChildren();
+                window.prov = p;
+              };
+              return d;
+            })
+          )
+        );
+        document.getElementById('send').onclick = () =>
+          fetch(location.href, { method: 'POST', body: document.getElementById('elig-box').dataset.answer || '' }).then(() => {
+            document.getElementById('panel').innerHTML =
+              '<h2>Success</h2><p>Your application was successfully submitted. We will be in touch.</p>';
+          });
+      }, 1100);
+    </script>
+  </body>
+</html>

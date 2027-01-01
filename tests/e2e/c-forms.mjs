@@ -82,8 +82,14 @@ ok(
 );
 ok(!(await v('#hp')), 'the hidden trap field stays empty');
 ok(W.posts.length === 0, 'the app did not submit anything');
-const listed = await f.evaluate(() => [...document.documentElement.children].find(c => c.shadowRoot)?.shadowRoot.querySelector('section').innerText || '');
-ok(/Which boards have you taught/.test(listed) && !/Cambridge/.test(listed) && /willing to relocate/.test(listed), 'tick boxes are listed as one question, and the hidden helper box is not listed', listed);
+const listed = await f.evaluate(
+  () => [...document.documentElement.children].find(c => c.shadowRoot)?.shadowRoot.querySelector('section').innerText || ''
+);
+ok(
+  /Which boards have you taught/.test(listed) && !/Cambridge/.test(listed) && /willing to relocate/.test(listed),
+  'tick boxes are listed as one question, and the hidden helper box is not listed',
+  listed
+);
 ok(!(await v('#ghost')), 'the hidden helper box of a list stays empty');
 await f.check('#c1');
 await f.check('#c3');

@@ -1,32 +1,40 @@
 // Turns the text of an old CV into facts. It never throws text away: anything not understood goes to `leftover`.
-import { clean, norm, parseYm, uid, uniq } from './util.js';
+import { clean, norm, parseYm, plainLetters, uid, uniq } from './util.js';
 import { emptyProfile, EXTRA_LABEL } from './profile.js';
 import { findSkills, familyOf, FAMILIES } from './skills.js';
 
 const HEAD = {
   summary:
-    /^(professional |career |executive |personal )?(summary|profile|objective|about( me)?|career objective|profile summary|overview)$/,
+    /^((professional|career|executive|personal|brief) )?(summary|profile|objectives?|overview|synopsis|snapshot|about( me)?|career objectives?|profile summary)$/,
   experience:
-    /^(professional |work |relevant |teaching |employment |industry )?(experience|employment|work history|employment history|career history|internships?|professional background|experience details|experience summary)( details)?$/,
+    /^((professional|work|working|relevant|teaching|employment|industry|industrial|total|organi[sz]ational|corporate|previous|past|present|current|job) )*(experience|employment|history|internships?|background|career (graph|path|progression)|industrial training|summer training|internships? and trainings?|trainings? and internships?)( (details|summary|profile|history|record))?$/,
   education:
-    /^(education|academics?|academic (qualifications?|background|details|record)|educational (qualifications?|background|details)|qualifications?|education (and|&) (training|qualifications?|certifications?))$/,
+    /^(((academic|educational?|professional|technical|other|additional|scholastic|highest) )*(and )?((academic|educational?|professional|technical) )?(qualifications?|education|academics?|background|credentials|record)( (details|record|profile))?|academics?|academic (details|profile)|educational (details|profile)|scholastics|education and (training|qualifications?|certifications?|credentials))$/,
   skills:
-    /^((key|core|technical|professional|top|other|computer|soft|it|personal) )?(skills?|competenc(y|ies)|expertise|strengths|technologies|tools|proficiency|technical proficiency|skills? set|skills (and|&) (tools|abilities|expertise))$/,
-  projects: /^((academic|personal|key|major|selected) )?projects?( details| undertaken)?$/,
+    /^(((key|core|technical|professional|top|other|additional|computer|soft|it|personal|interpersonal|software|functional) )*(skills?|competenc(y|ies)|expertise|strengths?|technologies|tools|proficiency|knowledge|literacy)( set)?|skill ?sets?|areas? of expertise|(skills?|strengths?|tools) and (tools|abilities|expertise|competenc(y|ies)|technologies|skills?|strengths?)|software known)$/,
+  projects: /^((academic|personal|key|major|minor|selected|live) )?projects?( (details|undertaken|work|handled|experience))?$/,
   certs:
-    /^(certifications?|certificates?|licen[cs]es?( (and|&) certifications?)?|courses?|trainings?|training (and|&) certifications?|certifications? (and|&) (training|courses|licen[cs]es?))$/,
-  languages: /^languages?( known| proficiency)?$/,
+    /^((professional|online|additional) )?(certifications?|certificates?|licen[cs]es?|courses?|trainings?|workshops?|seminars?)( (and) (certifications?|certificates?|licen[cs]es?|courses?|trainings?|workshops?|seminars?))?( (attended|completed|courses?))?$/,
+  languages: /^(languages?|linguistics?)( (known|proficiency|skills?|abilities))?$/,
   awards:
-    /^(awards?|achievements?|honou?rs?( (and|&) awards?)?|accomplishments?|awards? (and|&) (achievements?|recognition)|extra[- ]?curricular( activities)?|honors-awards|activities)$/,
+    /^((key|scholastic|academic|professional|major) )?(awards?|achievements?|honou?rs|accomplishments?|accolades|recognitions?|honors awards|activities|(extra|co) ?curricular( (activities|achievements))?|positions? of responsibilit(y|ies))( and (awards?|achievements?|honou?rs|recognitions?|activities|(extra|co) ?curricular( activities)?))?$/,
   extra: /^(key (details|facts|highlights)|additional (information|details|info)|other (information|details)|highlights)$/,
-  skip: /^(references?|declaration|personal (details|information|profile|data)|hobbies|interests?|hobbies (and|&) interests|contact( details| information| me)?|publications|signature|volunteer(ing)?( experience)?)$/
+  // Kept aside for the person to place, never thrown away
+  aside:
+    /^(hobbies|interests?|(hobbies|interests?) and (interests?|hobbies)|areas? of interest|publications?|research papers?|registrations?( details)?|(professional )?memberships?|(professional )?affiliations?|patents?|conferences?( attended)?|scholarships?|availability|volunteer(ing)?( (work|experience|activities))?|social work|community (service|work))$/,
+  skip: /^(references?|declaration|personal (details|information|profile|data|dossier|vitae|minutiae|particulars|snippets)|contact( (details|information|me))?|signature)$/
 };
+// Headings and dates are all that stands in the margin of some CVs
+export const marginal = t => !!headKey(t) || !!range(t) || /^\W*(?:19|20)\d{2}\W*$/.test(t);
+export const isHeading = t => !!headKey(t);
 const headKey = l => {
   const s = norm(l)
     .replace(/[:\-\u2013\u2014_|.*#\u2022]+/g, ' ')
+    .replace(/\s\(?\d+\+? ?(years?|yrs?|months?)\)?\s*$/, '')
+    .replace(/\s*(?:&|\/|\band\b)\s*/g, ' and ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!s || s.length > 42) return null;
+  if (!s || s.length > 46) return null;
   for (const k in HEAD) if (HEAD[k].test(s)) return k;
   return null;
 };
@@ -42,11 +50,11 @@ const RANGE = new RegExp(
 );
 const SINGLE = new RegExp(`\\b(?:since|from|passing year|year of passing|batch)?\\s*:?\\s*(${D1})\\b`, 'i');
 const DEGREE =
-  /\b(b\.?\s?tech|m\.?\s?tech|b\.?\s?e\b\.?|b\.?\s?sc|m\.?\s?sc|b\.?\s?com|m\.?\s?com|b\.?\s?a\b\.?|m\.?\s?a\b\.?|b\.?\s?ed|m\.?\s?ed|bba|mba|bca|mca|ph\.?\s?d|llb|llm|mbbs|bds|gnm|anm|bachelor'?s?|master'?s?|diploma|d\.?\s?el\.?\s?ed|ntt|ett|jbt|pgdca|pgdm|pg diploma|post[- ]graduat|graduat(e|ion)|associate degree|high school|senior secondary|secondary|matriculation|intermediate|10th|12th|10\+2|class x{1,2}(ii)?\b|ssc|hsc|iti|polytechnic|certificate (in|of)|nursing)\b/i;
+  /\b(b\.?\s?tech|m\.?\s?tech|b\.?\s?e\b\.?|b\.?\s?sc|m\.?\s?sc|b\.?\s?com|m\.?\s?com|b\.?\s?a\b\.?|m\.?\s?a\b\.?|b\.?\s?ed|m\.?\s?ed|bba|mba|bca|mca|ph\.?\s?d|llb|llm|mbbs|bds|gnm|anm|bachelor'?s?|master'?s?|diploma|d\.?\s?el\.?\s?ed|ntt|ett|jbt|pgdca|pgdm|pg diploma|post[- ]graduat|graduat(e|ion)|associate degree|high school|senior secondary|secondary|matric(?:ulation)?|intermediate|10th|12th|10\+2|class x{1,2}(ii)?\b|ssc|hsc|iti|polytechnic|certificate (in|of)|nursing)\b/i;
 const SCHOOL =
   /\b(university|college|institute|school|academy|vidyalaya|polytechnic|iit|nit|board|cbse|icse|pseb|hbse|ignou|campus|faculty)\b/i;
 const COMPANY =
-  /\b(pvt|private|ltd|limited|inc|llp|llc|corp|corporation|company|co\.|technologies|technology|solutions|services|systems|group|industries|enterprises|school|college|university|academy|institute|hospital|clinic|bank|hotel|foundation|trust|consultan(t|cy|ts)|associates|agency|labs?|stores?|mart|retail|logistics|infotech|software|ministry|department|board|council|international|global|traders|works|motors|foods|pharma)\b/i;
+  /\b(pvt|private|ltd|limited|inc|llp|llc|corp|corporation|company|co\.|technologies|technology|solutions|services|systems|group|industries|enterprises|school|college|university|academy|institute|hospital|clinic|bank|hotel|foundation|trust|consultan(t|cy|ts)|associates|agency|labs?|stores?|mart|retail|logistics|infotech|software|developers|builders|engineers|designers|architects|caterers|promoters|planners|decorators|printers|publishers|distributors|suppliers|dealers|contractors|jewellers|transport(?:ers)?|roadways|travels|hospitality|media|studios?|resorts?|airlines?|insurance|finserv|automobiles|steels?|textiles|mills|infra|constructions?|estates?|pharmacy|pharmaceuticals|diagnostics?|ministry|department|board|council|international|global|traders|works|motors|foods|pharma)\b/i;
 const ROLE = new RegExp(
   Object.values(FAMILIES)
     .map(f => f.rx.source)
@@ -56,23 +64,23 @@ const ROLE = new RegExp(
   'i'
 );
 const EMAIL = /[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/i;
-const PHONE = /(?:\+?\d[\d\s().-]{7,17}\d)/;
+const PHONE = /(?:\(?\+?\d[\d\s().-]{7,17}\d)/;
 const URLRX =
   /(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com\/in\/[\w%-]+\/?|github\.com\/[\w-]+\/?|behance\.net\/[\w-]+|[a-z0-9-]+\.(?:github\.io|vercel\.app|netlify\.app|dev|me|portfolio)\/?[\w/-]*|https?:\/\/[^\s|,)]+)/gi;
 const PLACES =
-  /\b(zirakpur|chandigarh|mohali|sas nagar|panchkula|kharar|derabassi|dera bassi|ludhiana|amritsar|jalandhar|patiala|ambala(?: cantt)?|karnal|kurukshetra|yamunanagar|jagadhri|delhi|new delhi|gurugram|gurgaon|noida|greater noida|faridabad|ghaziabad|bengaluru|bangalore|hyderabad|pune|mumbai|navi mumbai|thane|chennai|kolkata|ahmedabad|jaipur|lucknow|indore|bhopal|kochi|coimbatore|shimla|dehradun|toronto|mississauga|brampton|scarborough|north york|etobicoke|markham|vaughan|richmond hill|oakville|hamilton|ottawa|kitchener|waterloo|london|windsor|barrie|guelph|vancouver|surrey|burnaby|calgary|edmonton|winnipeg|montreal|halifax|regina|saskatoon)\b/i;
+  /\b(zirakpur|chandigarh|mohali|sas nagar|panchkula|kharar|derabassi|dera bassi|ludhiana|amritsar|jalandhar|patiala|ambala(?: cantt)?|karnal|kurukshetra|yamunanagar|jagadhri|delhi|new delhi|gurugram|gurgaon|noida|greater noida|faridabad|ghaziabad|bengaluru|bangalore|hyderabad|pune|mumbai|navi mumbai|thane|chennai|kolkata|ahmedabad|jaipur|lucknow|indore|bhopal|kochi|coimbatore|shimla|dehradun|rajpura|khanna|phagwara|hoshiarpur|pathankot|bathinda|moga|firozpur|sangrur|barnala|ropar|nawanshahr|panipat|sonipat|rohtak|hisar|sirsa|bhiwani|rewari|kaithal|baddi|solan|dharamshala|haridwar|roorkee|rishikesh|meerut|agra|kanpur|varanasi|prayagraj|bareilly|moradabad|aligarh|jodhpur|udaipur|ajmer|bikaner|surat|vadodara|rajkot|nagpur|nashik|raipur|ranchi|patna|bhubaneswar|guwahati|siliguri|visakhapatnam|vijayawada|mysuru|mysore|mangalore|madurai|thiruvananthapuram|trivandrum|kozhikode|goa|jammu|srinagar|gwalior|howrah|manesar|lalru|banur|kurali|morinda|dhakoli|baltana|pinjore|kalka|parwanoo|nalagarh|barwala|kala amb|paonta sahib|toronto|mississauga|brampton|scarborough|north york|etobicoke|markham|vaughan|richmond hill|oakville|hamilton|ottawa|kitchener|waterloo|london|windsor|barrie|guelph|vancouver|surrey|burnaby|calgary|edmonton|winnipeg|montreal|halifax|regina|saskatoon|brantford|ajax|pickering|whitby|oshawa|newmarket|caledon|niagara falls|st\.? catharines|kingston|sudbury|thunder bay|sarnia|red deer|lethbridge|medicine hat|kelowna|kamloops|abbotsford|langley|coquitlam|nanaimo|moncton|fredericton|charlottetown|laval|gatineau)\b/i;
 export const CITY_RX = PLACES;
 const CA =
-  /toronto|mississauga|brampton|scarborough|north york|etobicoke|markham|vaughan|richmond hill|oakville|hamilton|ottawa|kitchener|waterloo|windsor|barrie|guelph|vancouver|surrey|burnaby|calgary|edmonton|winnipeg|montreal|halifax|regina|saskatoon|canada|ontario/i;
+  /toronto|mississauga|brampton|scarborough|north york|etobicoke|markham|vaughan|richmond hill|oakville|hamilton|ottawa|kitchener|waterloo|windsor|barrie|guelph|vancouver|surrey|burnaby|calgary|edmonton|winnipeg|montreal|halifax|regina|saskatoon|brantford|ajax|pickering|whitby|oshawa|newmarket|caledon|niagara falls|st\.? catharines|sudbury|thunder bay|sarnia|red deer|lethbridge|medicine hat|kelowna|kamloops|abbotsford|coquitlam|nanaimo|moncton|fredericton|charlottetown|gatineau|canada|ontario/i;
 
-const cut = (l, m) =>
-  clean(
-    l
-      .replace(m, ' ')
-      .replace(/[()|]+\s*$/, '')
-      .replace(/^\s*[()|,\-\u2013\u2014]+/, '')
-      .replace(/[,|\-\u2013\u2014(]+\s*$/, '')
-  );
+const cut = (l, m) => {
+  const t = l
+    .replace(m, ' ')
+    .replace(/[(|]+[)\s]*$/, '')
+    .replace(/^\s*[()|,:\-\u2013\u2014]+/, '')
+    .replace(/[,|\-\u2013\u2014(]+\s*$/, '');
+  return clean(t.split(')').length > t.split('(').length ? t.replace(/\)\s*$/, '') : t);
+};
 function range(l) {
   const m = RANGE.exec(l);
   if (!m) return null;
@@ -94,6 +102,7 @@ function nameFrom(lines, email) {
         .replace(EMAIL, '')
         .replace(PHONE, '')
         .replace(/\b(name|resume|curriculum vitae|cv|bio-?data)\b\s*:?/gi, '')
+        .replace(/^[\s|:.-]+/, '')
         .split(/\s{3,}|\||\t/)[0]
     ).replace(/^(mr|mrs|ms|miss|dr|er|ca)\.?\s+/i, '');
     if (
@@ -109,7 +118,32 @@ function nameFrom(lines, email) {
   return '';
 }
 
-function entries(lines, kind) {
+// Columns arrive as tabs, wide gaps or " | "
+const cells = l => l.replace(/\s*\t\s*|\s{3,}/g, ' | ').replace(/^\s*\d{1,2}[.)]?\s*\|\s*/, '');
+// "Examination | Board | Year | Percentage" names the columns and is no entry
+const COLUMN =
+  /\b(examination|exam|degree|course|class|qualifications?|s\.? ?no|sr\.? ?no|board|university|institut(?:e|ion)|college|school|year|passing|percentage|marks|division|cgpa|grade|stream|subjects?|organi[sz]ation|company|employer|designation|duration|period)\b/gi;
+const isColumns = l => !/\d{2}/.test(l) && (l.match(COLUMN) || []).length > 2 && clean(l).split(' ').length < 15;
+// "Sales Executive, Airtel, Patiala" has the post and the employer, so the next line is already about the work
+const whole = heads => {
+  const q = heads.flatMap(splitHead).filter(x => !(PLACES.test(x) && x.length < 20));
+  return q.length > 1 && q.some(x => ROLE.test(x));
+};
+// "Example Logistics Ltd., Gurugram": only names, so still the employer
+const employer = l => {
+  const w = clean(l).split(' ');
+  return (
+    w.length < 12 &&
+    (COMPANY.test(l) || !!cityOff(clean(l))[1]) &&
+    !w.some(x => /^[a-z]/.test(x) && !/^(of|and|the|for|at|in|de)$/.test(x))
+  );
+};
+function entries(all, kind) {
+  const names = all.find(isColumns),
+    percent = names && /%|percent|marks/i.test(names),
+    lines = all
+      .filter(l => !isColumns(l))
+      .map(l => (percent ? cells(l).replace(/(\|\s*)(\d{2}(?:\.\d{1,2})?)(?=\s*(?:\||$))/g, '$1$2%') : l));
   // An entry starts at the heading lines around each date range
   const marks = [];
   lines.forEach((l, i) => {
@@ -142,27 +176,74 @@ function entries(lines, kind) {
       const l = lines[i];
       if (!clean(l)) continue;
       if (i <= m.i) {
-        const t = i === m.i ? cut(l, m.r.raw) : clean(l);
+        const t = i === m.i ? cut(cells(l), m.r.raw) : clean(cells(l));
         if (t) heads.push(t);
-      } else if (!body.length && heads.length < (kind === 'education' ? 3 : 2) && !isBody(l)) heads.push(clean(l));
+      } else if (
+        !body.length &&
+        heads.length < (kind === 'education' ? 3 : 2) &&
+        !isBody(l) &&
+        !(kind === 'experience' && whole(heads) && !employer(l))
+      )
+        heads.push(clean(cells(l)));
       else body.push(l);
     }
     out.push({ heads, body, start: m.r.start, end: m.r.end });
   });
   return { out, left };
 }
-const bulletsOf = body => {
+// `wrapped`: the lines of a PDF or a scan, where one sentence runs over several lines
+const bulletsOf = (body, wrapped) => {
   const b = [];
   for (const l of body) {
-    const t = clean(l.replace(BULLET, ''));
+    const t = clean(l.replace(BULLET, '')),
+      last = b.at(-1);
     if (!t) continue;
-    if (BULLET.test(l) || !b.length || (/[.!?]$/.test(b[b.length - 1]) && /^[A-Z\d]/.test(t))) b.push(t);
+    if (
+      BULLET.test(l) ||
+      !last ||
+      (/[.!?]$/.test(last) && /^[A-Z\d]/.test(t)) ||
+      (!wrapped && /^[\p{Lu}\d]/u.test(t) && !/[,;&]$|\b(and|or|of|the|with|for|to|in)$/i.test(last))
+    )
+      b.push(t);
     else b[b.length - 1] += ` ${t}`;
   }
-  return b
-    .map(x => x.replace(/^(responsibilities|roles? (and|&) responsibilities|key responsibilities|job profile)\s*:?-?\s*/i, ''))
-    .filter(x => x.length > 2);
+  return b.map(x => x.replace(new RegExp(`^${DUTIES}\\s*:?-?\\s*`, 'i'), '')).filter(x => x.length > 2);
 };
+const DUTIES =
+  '(?:(?:key |main |job |work |major )?(?:responsibilit(?:y|ies)|duties)(?: handled)?|roles? (?:and|&) responsibilit(?:y|ies)|job (?:profile|description)|nature of (?:work|job)|work profile)';
+
+// "Worked as Accountant with Bansal Traders, Rajpura from June 2019 to March 2021"
+const WORK = '(?:work(?:ed|ing|s)?|serv(?:ed|ing)|employed|joined|job|experience|internship|training)';
+const AS = new RegExp(
+    `\\b${WORK}\\s+as\\s+(?:an?\\s+)?(.{3,60}?)\\s+(?:with|at|in|for|by|under|of)\\s+(?:an?\\s+|the\\s+)?(.{3,90})$`,
+    'i'
+  ),
+  WITH = new RegExp(`\\b${WORK}\\s+(?:with|at|in|for|by|under)\\s+(?:the\\s+)?(.{3,80}?)\\s+as\\s+(?:an?\\s+)?(.{3,60})$`, 'i'),
+  SINCE = new RegExp(`\\b(?:since|from|w\\.?e\\.?f\\.?)\\s+(${D1})(?:\\s+(?:onwards?|till (?:date|now)|to date))?`, 'i');
+function told(line) {
+  const t = clean(line.replace(BULLET, '')),
+    r = range(t),
+    f = !r && SINCE.exec(t);
+  const rest = clean(
+    (r ? t.replace(r.raw, ' ') : f ? t.replace(f[0], ' ') : t)
+      .replace(/\s+(?:from|since|during|for the period(?: of)?|w\.?e\.?f\.?)\s*(?=[.,;]?\s*$)/i, '')
+      .replace(/[\s.,;]+$/, '')
+  );
+  const a = AS.exec(rest),
+    b = !a && WITH.exec(rest);
+  if (!a && !b) return null;
+  const [company, city] = cityOff(clean(a ? a[2] : b[1]));
+  return {
+    id: uid('e'),
+    title: clean(a ? a[1] : b[2]).replace(/[.,;]$/, ''),
+    company: company.replace(/[.,;]$/, ''),
+    city,
+    start: r ? r.start : f ? parseYm(f[1]) : '',
+    end: r ? r.end : f ? 'present' : '',
+    bullets: [],
+    dated: !!(r || f)
+  };
+}
 
 const roleish = x =>
   ROLE.test(x) &&
@@ -170,15 +251,14 @@ const roleish = x =>
     /\b(manager|head|lead|officer|executive|engineer|teacher|assistant|analyst|accountant|nurse|clerk|supervisor|coordinator|director|consultant|developer|intern|associate|trainee)\s*(\(.*\))?$/i.test(
       x
     ));
-const unlabel = x =>
-  x
-    .replace(/^(designation|role|position|title|company|organi[sz]ation|employer)\s*[:\-]\s*/i, '')
-    .replace(/^[^\w\u0900-\u0a7f]+/, '');
+const OF =
+  /^(?:(?:name of (?:the )?)?(?:hospital|company|organi[sz]ation|school|institut(?:e|ion)|employer|firm|college)(?: name)?|designation|role|position(?: held)?|post(?: held)?|title|worked (?:at|with|in))\s*[:\-]\s*/i;
+const unlabel = x => x.replace(OF, '').replace(/^[^\w\u0900-\u0a7f]+/, '');
 const cityOff = s => {
   const m = new RegExp(`[,|(\\-\\u2013]\\s*(${PLACES.source}[^|]*)$`, 'i').exec(s);
   return m ? [clean(s.slice(0, m.index)), clean(m[1]).split(/[,(]/)[0]] : [s, ''];
 };
-function expEntry({ heads, body, start, end }) {
+function expEntry({ heads, body, start, end }, wrapped) {
   // Title on one line and employer on the next: keep each line whole
   if (heads.length === 2) {
     const [a, b] = heads.map(unlabel),
@@ -188,14 +268,12 @@ function expEntry({ heads, body, start, end }) {
     if (one(a) && one(b) && ra !== rb) {
       const [title] = cityOff(ra ? a : b),
         [company, city] = cityOff(ra ? b : a);
-      return { id: uid('e'), title, company, city, start, end, bullets: bulletsOf(body) };
+      return { id: uid('e'), title, company, city, start, end, bullets: bulletsOf(body, wrapped) };
     }
   }
   let parts = heads
     .flatMap(splitHead)
-    .map(x =>
-      x.replace(/^(designation|role|position|title|company|organi[sz]ation|employer)\s*[:\-]\s*/i, '').replace(/^\W+/, '')
-    )
+    .map(x => x.replace(OF, '').replace(/^\W+/, ''))
     .filter(x => x && !/^\(?\d+ (years?|yrs?|months?|mos?)/i.test(x));
   let city = '';
   parts = parts.filter(x => {
@@ -215,64 +293,162 @@ function expEntry({ heads, body, start, end }) {
     if (m && !company.includes(m[0])) city = m[0];
   }
   const rest = parts.filter(x => x !== title && x !== company);
-  const bullets = bulletsOf(body);
+  const bullets = bulletsOf(body, wrapped);
   if (rest.length) bullets.unshift(...rest.filter(x => x.length > 12));
-  return { id: uid('e'), title, company, city, start, end, bullets };
+  return { id: uid('e'), title, company, city, start, end, bullets, rest: rest.filter(x => x.length < 13 && x.length > 2) };
 }
+const GRADE =
+    /(?:cgpa|gpa|sgpa|percentage|marks|grade|score|aggregate)?\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,2})?\s*%|\d(?:\.\d{1,2})?\s*(?:\/\s*10|\/\s*4(?:\.0)?|cgpa|gpa)|(?:cgpa|gpa)\s*[:\-]?\s*\d(?:\.\d{1,2})?(?:\s*\/\s*\d{1,2}(?:\.0)?)?)/i,
+  DIVISION =
+    /\b([A-F][+-]?\s+grade|grade\s*[:\-]?\s*[A-F][+-]?\d?|(?:first|second|1st|2nd) (?:class|division)(?: with distinction)?|distinction)\b/i,
+  FIELD =
+    /^(in|of)\s|engineering|science|commerce|arts|mathematics|english|management|computer|medical|humanities|economics|business|administration/i;
 function eduEntry({ heads, body, start, end }) {
-  const all = [...heads, ...body.map(l => clean(l.replace(BULLET, '')))].filter(Boolean);
+  const all = [...heads, ...body.map(l => clean(cells(l).replace(BULLET, '')))].filter(Boolean);
   const text = all.join(' | ');
-  const g =
-    /(?:cgpa|gpa|sgpa|percentage|marks|grade|score|aggregate)?\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,2})?\s*%|\d(?:\.\d{1,2})?\s*(?:\/\s*10|\/\s*4(?:\.0)?|cgpa|gpa)|(?:cgpa|gpa)\s*[:\-]?\s*\d(?:\.\d{1,2})?)/i.exec(
-      text
-    ) ||
-    /\b([A-F][+-]?\s+grade|grade\s*[:\-]?\s*[A-F][+-]?\d?|(?:first|second) (?:class|division)(?: with distinction)?|distinction)\b/i.exec(
-      text
-    );
-  const parts = all
-    .flatMap(splitHead)
-    .map(x => clean(g ? x.replace(g[0], ' ') : x).replace(/^[\W]+|[,|\-\s]+$/g, ''))
+  const g = GRADE.exec(text) || DIVISION.exec(text);
+  // What is left once the year and the marks are out: "M.Sc. Mathematics from Kurukshetra University in with"
+  const bare = x => {
+    let t = clean(g ? x.replace(clean(g[0]), ' ') : x),
+      was;
+    do {
+      was = t;
+      t = clean(
+        t
+          .replace(
+            /\s+(?:in|with|during|passed|passing|session|year|and|secured|securing|obtained|scored|scoring|having|by|batch)$/i,
+            ''
+          )
+          .replace(/^[^\p{L}\d]+|[\s,;|(\u2013-]+$/gu, '')
+      );
+    } while (t !== was);
+    return t;
+  };
+  const cell = all
+    .flatMap(x => x.split(/\s*\|\s*|\s+from\s+(?=\p{Lu})/u))
+    .map(bare)
     .filter(x => x.length > 1);
-  const degree = parts.find(x => DEGREE.test(x) && !/^(university|college|institute)/i.test(x)) || '';
-  const school = parts.find(x => x !== degree && SCHOOL.test(x)) || parts.find(x => x !== degree && !PLACES.test(x)) || '';
-  const field = parts.find(
-    x =>
-      x !== degree &&
-      x !== school &&
-      /^(in|of)\s|engineering|science|commerce|arts|mathematics|english|management|computer/i.test(x) &&
-      !SCHOOL.test(x)
-  );
+  const parts = cell
+    .flatMap(splitHead)
+    .map(bare)
+    .filter(x => x.length > 1);
+  const isDeg = x => DEGREE.test(x) && !/^(university|college|institute)/i.test(x);
+  const town = x => PLACES.test(x) && x.replace(PLACES, '').replace(/[^\p{L}]/gu, '').length < 3;
+  const school =
+    parts.find(x => SCHOOL.test(x) && !isDeg(x)) ||
+    parts.find(x => SCHOOL.test(x) && x !== parts.find(isDeg)) ||
+    parts.find(x => !isDeg(x) && !town(x) && !FIELD.test(x)) ||
+    '';
+  // The degree keeps its own words, commas included, without the school and the town
+  const at = cell.find(isDeg) || '';
+  const own = at.split(/(\s*,\s+|\s+[-\u2013\u2014]\s+|\s+at\s+)/).reduce((out, x, n, a) => {
+    if (n % 2) return out;
+    const y = bare(x);
+    return !y || y === school || town(y) || /^(india|canada|punjab|haryana|ontario|on|bc)$/i.test(y)
+      ? out
+      : out + (out ? a[n - 1] : '') + x;
+  }, '');
+  const more = cell.find(x => x !== at && x !== school && !x.includes(school) && !town(x) && FIELD.test(x) && !SCHOOL.test(x));
+  const degree = bare(own + (own && more ? `, ${more.replace(/^(in|of)\s/i, '')}` : ''));
   return {
     id: uid('s'),
-    degree: clean(degree + (field && !degree.includes(field) ? `, ${field.replace(/^(in|of)\s/i, '')}` : '')),
+    degree,
     school,
-    city: (PLACES.exec(text) || [''])[0],
+    city: (PLACES.exec(text.replace(school, ' ')) || PLACES.exec(text) || [''])[0],
     start,
     end,
-    grade: g ? clean(g[0].replace(/^[\s:\-]+/, '')) : ''
+    grade: g ? clean(g[0].replace(/^[\s:\-]+/, '')) : '',
+    rest: cell.filter(
+      x =>
+        x.length > 3 &&
+        !norm(`${degree} ${school} ${text.match(PLACES)?.[0] || ''}`).includes(norm(x)) &&
+        !splitHead(x).every(y => town(y) || norm(`${degree} ${school}`).includes(norm(y)) || y.length < 3) &&
+        !/^(regular|pass(ed)?|full[- ]?time|distance|private|percentage|marks|result|\d+)$/i.test(x)
+    )
   };
 }
+// Newest first is how a CV is read; a list written oldest first is turned round
+const newest = (list, least) => {
+  const k = e => (e.end === 'present' ? '9999' : e.end || e.start || ''),
+    up = list.every((e, n) => k(e) && (!n || k(list[n - 1]) < k(e)));
+  return list.length >= least && up ? [...list].reverse() : list;
+};
+// A comma inside brackets does not end a skill: "AWS (EC2, S3)"
+const splitList = s => {
+  const out = [''];
+  let deep = 0;
+  for (const c of s) {
+    if (c === '(') deep++;
+    else if (c === ')') deep = Math.max(0, deep - 1);
+    if (!deep && /[,;|\u2022\u00b7\t]/.test(c)) out.push('');
+    else out[out.length - 1] += c;
+  }
+  return out.flatMap(x => x.split(/\s{3,}/));
+};
+
+// A bio-data sheet is a list of labels without headings
+const BIO = [
+  [
+    'drop',
+    /^((father|mother|husband|guardian|spouse)( ?s)?( name)?|[sdw] ?o|d ?o ?b|date of birth|age|gender|sex|marital status|nationality|religion|caste|category|height|weight|blood group|pin ?code|state|country|hobb(y|ies)|strengths?|interests?|(expected|present|current|last|salary)( salary| ctc| expected| expectations?)|date|place|signature)$/
+  ],
+  [
+    'contact',
+    /^((mobile|phone|contact|cell|whatsapp|e ?mail|mail|tel)( (no|number|id|address))?|name|full name|((present|permanent|current|correspondence|postal|residential|local) )?(address|residence|city))$/
+  ],
+  ['headline', /^((post|position|job)( applied)?( for)?|applied for|(current |present )?designation|occupation|profession)$/],
+  ['education', /^((educational|academic|highest) )?(qualifications?|education)$/],
+  ['experience', /^((total|work|working|job) )?experience$/],
+  [
+    'company',
+    /^((last|previous|present|current|past) (company|employer|job|organi[sz]ation|employment)|(presently |currently )?working (with|at|in)|employer|company)$/
+  ],
+  ['licence', /^(driving )?licen[cs]e( (type|details))?$/],
+  ['languages', /^languages?( known)?$/],
+  ['skills', /^((computer|technical|key) )?(skills?|knowledge|proficiency)$/],
+  ['notice', /^(notice period|joining( time)?)$/]
+];
+const LABEL = /^\s*(?:\d{1,2}[.)]\s*)?([\p{L}][\p{L} .'\u2019/()-]{1,30}?)(?:\s*[:|\u2013-]+\s*|\s{3,}|\t+)(.+)$/u;
+const bioOf = l => {
+  const m = LABEL.exec(l),
+    k =
+      m &&
+      norm(m[1])
+        .replace(/[.'\u2019/()-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+  const hit = k && BIO.find(([, rx]) => rx.test(k));
+  return hit && { k: hit[0], v: clean(m[2]) };
+};
 
 // lines: string[]  ->  profile draft
-export function parseCv(input) {
-  const lines = (Array.isArray(input) ? input : String(input ?? '').split(/\r?\n/)).map(l =>
-    String(l)
+export function parseCv(input, { wrapped = Array.isArray(input) } = {}) {
+  let lines = (Array.isArray(input) ? input : String(input ?? '').split(/\r?\n/)).map(l =>
+    plainLetters(l)
       .replace(/[\u00a0]/g, ' ')
       .replace(/\s+$/, '')
   );
   const all = lines.join('\n'),
     p = emptyProfile(),
-    sec = { top: [] };
-  let cur = 'top';
-  for (const raw of lines) {
-    let l = raw;
-    let k = headKey(l);
+    sec = { top: [] },
+    bio = {};
+  // Without headings, and with at least four known labels, it is a bio-data sheet
+  const sheet = lines.map(l => bioOf(l));
+  if (sheet.filter(Boolean).length > 3 && !lines.some((l, n) => !sheet[n] && /^(experience|education)$/.test(headKey(l) || ''))) {
+    sheet.forEach(b => b && (bio[b.k] ||= []).push(b.v));
+    lines = lines.filter((l, n) => !sheet[n] || sheet[n].k === 'contact');
+  }
+  let cur = 'top',
+    aside = '';
+  for (const l of lines) {
+    const k = headKey(l);
     if (!k) {
-      const m = /^\s*([A-Za-z &]{4,40}?)\s*[:\-\u2013]\s+(.{3,})$/.exec(l);
+      const m = /^\s*([A-Za-z &]{4,40}?)(?:\s*[:|\-\u2013]\s+|\s{3,}|\t+)(.{3,})$/.exec(l);
       const kk = m && headKey(m[1]);
       if (
         kk &&
         kk !== 'skip' &&
+        kk !== 'aside' &&
         cur !== 'experience' &&
         cur !== 'projects' &&
         cur !== 'extra' &&
@@ -287,9 +463,14 @@ export function parseCv(input) {
       cur = k;
       sec[cur] ||= [];
       if (k === 'skip') sec.skip.push(l);
+      if (k === 'aside') aside = clean(l).replace(/[:\s-]+$/, '');
       continue;
     }
-    (sec[cur] ||= []).push(l);
+    if (cur === 'aside') {
+      const t = clean(l.replace(BULLET, ''));
+      if (t && /^registration/i.test(aside) && !p.extra.reg) p.extra.reg = t;
+      else if (t) p.leftover.push(`${aside[0].toUpperCase()}${aside.slice(1).toLowerCase()}: ${t}`);
+    } else (sec[cur] ||= []).push(l);
   }
   const top = sec.top.filter(l => clean(l));
   p.email = (EMAIL.exec(all) || [''])[0].toLowerCase();
@@ -317,20 +498,57 @@ export function parseCv(input) {
     const s = top.find(l => clean(l).length > 110);
     if (s) p.summary = clean(s);
   }
-  const ex = entries(sec.experience || [], 'experience');
-  p.experience = ex.out.map(expEntry);
-  p.leftover.push(...ex.left.map(clean).filter(Boolean));
-  const ed = entries(sec.education || [], 'education');
-  p.education = ed.out.map(eduEntry).filter(e => e.degree || e.school);
+  const said = [];
+  const work = (sec.experience || []).filter(l => {
+    const e = told(l);
+    if (!e) return true;
+    if (!e.dated) p.leftover.push(clean(l.replace(BULLET, '')));
+    delete e.dated;
+    said.push(e);
+    return false;
+  });
+  const ex = entries(work, 'experience');
+  p.experience = [
+    ...said,
+    ...ex.out.map(e => {
+      const { rest = [], ...own } = expEntry(e, wrapped);
+      p.leftover.push(...rest);
+      return own;
+    })
+  ];
+  if (said.length && !ex.out.length) {
+    // Duties listed after such sentences belong to the job held now, or to the first one named
+    const own = said.find(e => e.end === 'present') || said[0];
+    own.bullets = bulletsOf(
+      ex.left.filter(l => !new RegExp(`^\\W*${DUTIES}\\W*$`, 'i').test(l)),
+      wrapped
+    );
+  } else p.leftover.push(...ex.left.map(clean).filter(Boolean));
+  for (const v of bio.company || []) {
+    const r = range(v),
+      [company, city] = cityOff(cut(v, r?.raw || '\u0000'));
+    p.experience.push({ id: uid('e'), title: '', company, city, start: r?.start || '', end: r?.end || '', bullets: [] });
+  }
+  p.experience = newest(p.experience, 2);
+  const ed = entries([...(sec.education || []), ...(bio.education || [])], 'education');
+  const learnt = e => {
+    const { rest, ...own } = eduEntry(e);
+    p.leftover.push(...rest);
+    return own;
+  };
+  p.education = ed.out.map(learnt).filter(e => e.degree || e.school);
+  // A single qualification without a year, as on a bio-data sheet
+  if (!p.education.length) {
+    const own = ed.left.filter(l => DEGREE.test(l));
+    p.education = own.map(l => learnt({ heads: [clean(cells(l.replace(BULLET, '')))], body: [], start: '', end: '' }));
+    ed.left = ed.left.filter(l => !own.includes(l));
+  }
+  p.education = newest(p.education, 3);
   p.leftover.push(
     ...ed.left.map(clean).filter(x => x && !/^(s\.? ?no|year|degree|course|board|percentage|institution)/i.test(x))
   );
-  const sk = (sec.skills || [])
-    .flatMap(l =>
-      clean(l.replace(BULLET, ''))
-        .replace(/^[A-Za-z &/]{3,32}:\s*/, '')
-        .split(/\s*[,;|\u2022\u00b7]\s*|\s{3,}|\t/)
-    )
+  const sk = [...(sec.skills || []), ...(bio.skills || [])]
+    .flatMap(l => splitList(l.replace(BULLET, '').replace(/^\s*[A-Za-z &/]{3,32}:\s*/, '')))
     .map(x => clean(x).replace(/[.]$/, ''))
     .filter(x => x.length > 1);
   p.skills = uniq(
@@ -346,14 +564,14 @@ export function parseCv(input) {
     const t = clean(l.replace(BULLET, ''));
     if (!t) continue;
     if (!BULLET.test(l) && t.length < 90 && !/[.]$/.test(t)) {
-      const r = range(t) || null;
-      pr = {
-        id: uid('p'),
-        name: cut(t, r?.raw || '\u0000'),
-        link: (t.match(/(https?:\/\/|github\.com)\S+/) || [''])[0],
-        date: r ? t.match(r.raw)?.[0] || '' : '',
-        bullets: []
-      };
+      const r = range(t),
+        link = (t.match(/(https?:\/\/|github\.com)\S+/) || [''])[0],
+        y = !r && /(?:^|[\s|(,])((?:19|20)\d{2})\)?\s*$/.exec(t),
+        date = r?.raw || y?.[1] || '';
+      const [name, ...tools] = cut(t.replace(link || '\u0000', ''), date || '\u0000')
+        .split(/\s*\|\s*/)
+        .filter(Boolean);
+      pr = { id: uid('p'), name: clean(name + (tools.length ? ` (${tools.join(', ')})` : '')), link, date, bullets: [] };
       p.projects.push(pr);
     } else if (pr) pr.bullets.push(t);
     else {
@@ -366,15 +584,15 @@ export function parseCv(input) {
     .filter(Boolean)
     .map(t => {
       const y = /\b((?:19|20)\d{2})\b/.exec(t);
+      // "… Architect \u2013 Associate": the level is part of the name
       const [name, by = ''] = clean(y ? t.replace(y[0], '').replace(/[(),|\-\s]+$/, '') : t).split(
-        /\s+[\u2013\u2014|-]\s+|,\s+(?=[A-Z])| by | from /
+        /\s+[\u2013\u2014|-]\s+(?!(?:associate|professional|foundation|specialty|practitioner|expert|advanced|intermediate|beginner|level|part|paper|module|stage)\b)|,\s+(?=[A-Z])| by | from /i
       );
       return { id: uid('c'), name: clean(name), by: clean(by), date: y ? y[1] : '' };
     });
   p.languages = uniq(
-    (sec.languages || [])
-      .join(',')
-      .split(/[,;|\u2022\u00b7\n]/)
+    [...(sec.languages || []), ...(bio.languages || [])]
+      .flatMap(splitList)
       .map(x => clean(x.replace(BULLET, '')))
       .filter(x => x && x.length < 40)
       .map(x => {
@@ -383,19 +601,51 @@ export function parseCv(input) {
       }),
     l => norm(l.name)
   );
-  p.awards = bulletsOf(sec.awards || []);
+  p.awards = bulletsOf(sec.awards || [], wrapped);
+  if (bio.licence) p.extra.licence = bio.licence.join(', ');
+  if (bio.notice) p.notice = bio.notice[0];
+  if (bio.headline) p.headline ||= bio.headline[0];
+  if (bio.experience) p.summary ||= bio.experience[0];
   for (const l of sec.extra || []) {
     const m = /^\s*([^:]{3,30}):\s*(.+)$/.exec(clean(l.replace(BULLET, '')));
     const k = m && Object.keys(EXTRA_LABEL).find(x => norm(EXTRA_LABEL[x]) === norm(m[1]));
     if (k && !p.extra[k]) p.extra[k] = clean(m[2]);
     else if (clean(l)) p.leftover.push(clean(l));
   }
-  if (!p.experience.length && !p.education.length) p.leftover.push(...top.slice(1).map(clean));
+  // Lines at the top that are not the name, the headline, an address or a number
+  const used = [p.name, p.headline, p.summary].map(norm);
+  p.leftover.push(
+    ...top
+      .map(clean)
+      .filter(
+        l =>
+          !used.includes(norm(l)) &&
+          !EMAIL.test(l) &&
+          !PHONE.test(l) &&
+          !l.match(URLRX) &&
+          !bioOf(l) &&
+          !(
+            PLACES.test(l) &&
+            l.split(' ').length < 14 &&
+            !/\b(i|did|have|has|am|was|worked|working|years?|experience)\b/i.test(l)
+          ) &&
+          norm(nameFrom([l], '')) !== norm(p.name) &&
+          !/^\W*(curriculum vitae|resume|cv|bio-?data)\W*$/i.test(l)
+      )
+  );
   return finish(p);
 }
 function finish(p) {
-  p.family = familyOf([p.headline, ...p.experience.slice(0, 2).map(e => e.title), ...p.education.map(e => e.degree)].join(' '));
-  if (p.family === 'other') p.family = '';
+  // The headline is the person's own job title when the CV has none under the name
+  p.headline ||= (p.experience.find(e => e.end === 'present') || p.experience[0])?.title || '';
+  p.city ||= p.experience.find(e => e.end === 'present')?.city || '';
+  const fam = (...x) => familyOf(x.join(' ').replace(/non[- ]?medical/gi, ''));
+  p.family =
+    [
+      fam(p.headline, ...p.experience.slice(0, 2).map(e => e.title)),
+      fam(...p.education.map(e => e.degree)),
+      fam(p.summary, ...p.skills)
+    ].find(f => f !== 'other') || '';
   p.leftover = uniq(p.leftover.filter(x => x.length > 2)).slice(0, 60);
   p.unchecked = ['contact', 'summary', 'experience', 'education', 'skills', 'projects', 'certs', 'languages', 'awards'].filter(
     k => k === 'contact' || (k === 'summary' ? p.summary : p[k].length)

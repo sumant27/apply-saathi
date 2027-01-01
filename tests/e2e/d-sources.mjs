@@ -77,6 +77,33 @@ console.log(
     .catch(() => 'nothing')
 );
 await app.keyboard.press('Escape');
+// one post with several openings, written in the decorative letters of LinkedIn and WhatsApp
+await go('today');
+await go('openings/add');
+await app.fill(
+  '[data-t=text]',
+  '*\u{1d5e2}\u{1d5e3}\u{1d5d8}\u{1d5e1} \u{1d5e3}\u{1d5e2}\u{1d5e6}\u{1d5dc}\u{1d5e7}\u{1d5dc}\u{1d5e2}\u{1d5e1}\u{1d5e6}*\n\u2705 SEO Executive (1+ yrs)\n\u2705 PGT Maths (5+ yrs)\n\u2705 Driver\n\u{1f4cd} Mohali (Onsite)\n\u{1f4e9} careers@webnauts.in'
+);
+await app.getByRole('button', { name: 'Yeh text lo' }).click();
+await app.waitForSelector('.chips .chip');
+ok(
+  (await app.locator('.chips .chip').allInnerTexts()).join() === 'SEO Executive,PGT Maths,Driver' &&
+    (await app.getByLabel('Post', { exact: true }).inputValue()) === 'PGT Maths',
+  'a post with several openings shows them all and marks the one nearest to the CV',
+  await app.locator('.chips .chip').allInnerTexts()
+);
+await app.getByRole('button', { name: 'Driver', exact: true }).click();
+await until(async () => (await app.getByLabel('Post', { exact: true }).inputValue()) === 'Driver', 3000);
+ok(
+  (await app.getByLabel('Post', { exact: true }).inputValue()) === 'Driver' &&
+    (await app.getByRole('dialog').getByLabel('Sheher', { exact: true }).inputValue()) === 'Mohali',
+  'another one can be picked with one press',
+  [
+    await app.getByLabel('Post', { exact: true }).inputValue(),
+    await app.getByRole('dialog').getByLabel('Sheher', { exact: true }).inputValue()
+  ]
+);
+await app.keyboard.press('Escape');
 // company site search
 await go('today');
 await go('openings/add');

@@ -1,4 +1,5 @@
 // Look of every CV style. The PDF and the Word builder both read these tokens, so the two files match.
+import { plainLetters } from '../core/util.js';
 export const FONTS = {
   calibri: { label: 'Calibri', pdf: 'Carlito', word: 'Calibri', rupee: true },
   arial: { label: 'Arial', pdf: 'LiberationSans', word: 'Arial', rupee: false },
@@ -147,6 +148,7 @@ const SWAP = {
   '\u2010': '-',
   '\u2212': '-',
   '\u00a0': ' ',
+  '\u00ad': '',
   '\u2713': '',
   '\u2714': '',
   '\u2705': '',
@@ -154,13 +156,14 @@ const SWAP = {
   '\ufe0f': ''
 };
 export function printable(s, font) {
-  let t = String(s ?? '')
+  let t = plainLetters(s)
     .normalize('NFC')
-    .replace(/[\u25cf\u25aa\uf0b7\u2192\u2011\u2010\u2212\u00a0\u2713\u2714\u2705\u200b\ufe0f]/g, c => SWAP[c]);
+    .replace(/[\u25cf\u25aa\uf0b7\u2192\u2011\u2010\u2212\u00a0\u00ad\u2713\u2714\u2705\u200b\ufe0f]/g, c => SWAP[c])
+    .replace(/(?<![\u0900-\u0a7f])[\u200c\u200d]/g, '');
   if (!font.rupee) t = t.replace(/\u20b9\s?/g, 'Rs ');
   return t
     .replace(
-      /[^\u0020-\u024f\u0300-\u036f\u0370-\u04ff\u0900-\u097f\u0a00-\u0a7f\u1e00-\u1eff\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u20b9\u2122\u2264\u2265\n]/gu,
+      /[^\u0020-\u024f\u0300-\u036f\u0370-\u04ff\u0900-\u097f\u0a00-\u0a7f\u1e00-\u1eff\u200c\u200d\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u20b9\u2122\u2264\u2265\n]/gu,
       ''
     )
     .replace(/ {2,}/g, ' ');

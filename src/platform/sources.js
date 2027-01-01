@@ -15,6 +15,20 @@ import {
 import { htmlToText, rootDomain, hostOf, hash, sameCo, clean, safeUrl } from '../core/util.js';
 
 export async function boardList(b, company) {
+  const { pages, rows } = ATS[b.ats];
+  if (pages) {
+    const all = [];
+    for (const [country, most] of [
+      ['in', 5],
+      ['ca', 2]
+    ])
+      for (let n = 0; n < most; n++) {
+        const d = await getJson(pages(b.token, country, n), { max: 3e7, own: true, timeout: 40000 });
+        all.push(...rows(d));
+        if (rows(d).length < 100) break;
+      }
+    return boardJobs(b, { content: all }, company).map(dress);
+  }
   const d = await getJson(ATS[b.ats].list(b.token, b.eu), { max: 3e7, own: true, timeout: 40000 });
   return boardJobs(b, d, company).map(dress);
 }

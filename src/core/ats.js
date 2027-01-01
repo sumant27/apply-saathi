@@ -119,6 +119,9 @@ export const ATS = {
     },
     find: /(?:jobs|careers)\.smartrecruiters\.com\/(?!oneclick-ui|external-referrals|sr-jobs)([\w-]{2,})/i,
     list: t => `https://api.smartrecruiters.com/v1/companies/${t}/postings?limit=100`,
+    // Large companies have thousands of openings, so only the two countries that matter are asked for
+    pages: (t, country, n) =>
+      `https://api.smartrecruiters.com/v1/companies/${t}/postings?limit=100&offset=${n * 100}&country=${country}`,
     one: (t, id) => `https://api.smartrecruiters.com/v1/companies/${t}/postings/${id}`,
     rows: d => d.content || [],
     map: (j, t) => ({
@@ -201,7 +204,8 @@ export const boardJobs = (b, data, company) =>
         company: clean(company || r.company || name(b.token)),
         city: clean(r.city),
         mode: workMode(r.mode, r.city, r.title),
-        country: home([countryOf(r.city), r.country, countryOf(r.title)]),
+        // The title counts only when the place says nothing: "Manager, Canada and West" can sit in New York
+        country: home([countryOf(r.city), r.country]) || countryOf(r.title),
         source: b.ats,
         board: `${b.ats}:${b.token}`
       };

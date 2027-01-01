@@ -165,6 +165,41 @@ rt.forEach(r =>
   })
 );
 for (const [k, v] of Object.entries(tally)) console.log(k, v.length, v.slice(0, 3).join(' || ').slice(0, 330));
+// CVs made by other people's hands: a table for marks and jobs, two columns made with a table, a sheet of labels
+const WANT = {
+  table: [
+    'Manpreet Kaur, Kharar, +91-98765-43210',
+    'Accountant @ Green City Developers 2021-04..present; Accounts Assistant @ Bansal Steel Traders 2019-06..2021-03',
+    'B.Com @ Panjab University 68%; 12th (Commerce) @ P.S.E.B. 74%; 10th @ P.S.E.B. 81%',
+    'English Hindi Punjabi'
+  ],
+  columns: [
+    'Arshdeep Gill, Mohali, +91 70000 12345',
+    'Digital Marketing Executive @ BrightLeaf Media Pvt. Ltd. 2022-03..present; SEO Intern @ Webnauts Technologies 2021-08..2022-02',
+    'B.Com @ Punjabi University 71%',
+    'English Punjabi'
+  ],
+  biodata: ['Harjit Singh, Zirakpur, 7888812345', ' @ Sahara Transport 2016..2025', '10th Pass @ PSEB ', 'Punjabi Hindi']
+};
+for (const [n, want] of Object.entries(WANT))
+  for (const ext of ['docx', 'pdf']) {
+    const f = (await readFile(`tests/fixtures/cv/${n}.${ext}`)).toString('base64');
+    const got = await p.evaluate(
+      async ([f, ext]) => {
+        const { profile: q } = await lab.read.importCv(new File([lab.unb64(f)], `x.${ext}`), null);
+        return [
+          [q.name, q.city, q.phone].join(', '),
+          q.experience.map(e => `${e.title} @ ${e.company} ${e.start}..${e.end}`).join('; '),
+          q.education.map(e => `${e.degree} @ ${e.school} ${e.grade}`).join('; '),
+          q.languages.map(l => l.name).join(' '),
+          q.leftover.join(' / ')
+        ];
+      },
+      [f, ext]
+    );
+    const ok = want.every((x, i) => x === got[i]) && !got[4];
+    console.log(ok ? 'ok ' : 'FAIL', `foreign ${n}.${ext}`, ok ? '' : JSON.stringify(got, null, 1));
+  }
 await b.close();
 srv.close();
 execFileSync('bash', [

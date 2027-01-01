@@ -36,11 +36,11 @@ import {
   siteSearchLink,
   boardAtHome
 } from '../platform/sources.js';
-import { jobFromText, splitAds, dress } from '../core/parse-job.js';
+import { jobFromText, splitAds, dress, forRole } from '../core/parse-job.js';
 import { ocrDoubt, isFreeMail, emailsInText, joinEmails } from '../core/emails.js';
 import { prepare, approve, routeOf, bestEmail, liveFor, docs } from '../platform/apply.js';
 import { norm, clean, hostOf, uniq, safeUrl } from '../core/util.js';
-import { nearby, matchJob } from '../core/match.js';
+import { nearby, matchJob, nearestRole } from '../core/match.js';
 import { blockedHit } from '../core/rules.js';
 import { ATS, closedSite } from '../core/ats.js';
 import { openManual } from './send.jsx';
@@ -1099,9 +1099,11 @@ function AddJob({ onClose }) {
   const [role, setRole] = useState(d.p.targetRoles[0] || d.p.headline || ''),
     [city, setCity] = useState(d.p.city || ''),
     [land, setLand] = useState(d.p.country || 'IN');
+  // Of several openings in one post, the one nearest to the person's work is marked first
+  const pick = j => ({ ...j, ...(j.roles ? forRole(j, nearestRole(d.p, j.roles)) : {}), on: true });
   const fromText = (t, source, url = '') => {
     const js = splitAds(t).map(x => jobFromText(x, { source, url }));
-    setFound(js.map(j => ({ ...j, on: true })));
+    setFound(js.map(pick));
     if (!js.some(j => j.emails.length || j.url || j.title)) setMsg({ t: 'weak' });
   };
   const fromPic = f =>
@@ -1142,7 +1144,7 @@ function AddJob({ onClose }) {
         }
       }
       if (r.jobs.length) {
-        setFound(r.jobs.map(j => ({ ...j, on: true })));
+        setFound(r.jobs.map(pick));
         if (r.board) setMsg({ t: 'boardToo', b: r.board });
       } else setMsg({ t: 'noJob', p: r.page });
     });
@@ -1159,7 +1161,7 @@ function AddJob({ onClose }) {
     } else if (x.kind === 'closed') setMsg({ t: 'closed', site: x.site });
     else if (x.kind === 'html') {
       const { jobFromHtml } = await import('../core/parse-job.js');
-      setFound([{ ...jobFromHtml(x.html, x.url, x.text), on: true, source: 'page' }]);
+      setFound([{ ...pick(jobFromHtml(x.html, x.url, x.text)), source: 'page' }]);
     } else if (x.kind === 'pic') fromPic(x.blob);
     else if (x.kind === 'file') fromDoc(new File([x.blob], x.name || 'advert', { type: x.blob.type }));
   };
@@ -1176,7 +1178,7 @@ function AddJob({ onClose }) {
     return () => removeEventListener('paste', p);
   }, []);
   const save = async () => {
-    const js = found.filter(j => j.on && (j.title || j.emails.length || j.url)).map(({ on, ...j }) => dress(j));
+    const js = found.filter(j => j.on && (j.title || j.emails.length || j.url)).map(({ on, roles, ...j }) => dress(j));
     const r = await say('addJobs', { jobs: js });
     const ids = Array.isArray(r) ? r : [];
     d.tell(
@@ -1195,7 +1197,7 @@ function AddJob({ onClose }) {
         ref={file}
         type="file"
         hidden
-        accept="image/*,.pdf,.docx,.txt"
+        accept="image/*,.pdf,.docx,.txt,.rtf"
         data-t="pic"
         onChange={e => {
           const f = e.currentTarget.files[0];
@@ -1261,6 +1263,29 @@ function AddJob({ onClose }) {
                   />
                 )}
                 <div class="grid">
+                  {j.roles && (
+                    <Group
+                      wide
+                      label={T(
+                        `This post has ${j.roles.length} openings. Which one is yours?`,
+                        `Is post mein ${j.roles.length} naukriyan hain. Aapki kaun si?`
+                      )}
+                    >
+                      <div class="chips">
+                        {j.roles.map(r => (
+                          <button
+                            type="button"
+                            key={r}
+                            class={`chip ${r === j.title ? 'on' : ''}`}
+                            aria-pressed={r === j.title}
+                            onClick={() => ed(n, forRole(j, r))}
+                          >
+                            {r}
+                          </button>
+                        ))}
+                      </div>
+                    </Group>
+                  )}
                   <Field label={T('Post', 'Post')}>
                     <Text value={j.title} onChange={title => ed(n, { title })} />
                   </Field>

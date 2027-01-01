@@ -220,6 +220,25 @@ test('country from real place names', () => {
     ['Lahore, Punjab, Pakistan', 'OTHER'],
     ['Tokyo, Japan', 'OTHER'],
     ['Poland, Remote, Poland', 'OTHER'],
+    // seen on live boards on 1 January 2027
+    ['NYC-Privy', 'OTHER'],
+    ['Michigan Remote', 'OTHER'],
+    ['Remote - Georgia', 'OTHER'],
+    ['DC, SF, NYC', 'OTHER'],
+    ['SF, NYC, remote', 'OTHER'],
+    ['United States - Remote', 'OTHER'],
+    ['N/A', ''],
+    ['US-Remote; US-Chicago; US-Illinois; CA-Remote; CA-Toronto', 'CA'],
+    ['US-Remote; CA-Remote', 'CA'],
+    ['NYC, SSF, SEA, Chicago, Toronto, US-Remote', 'CA'],
+    ['San Francisco, New York, Seattle, Chicago, Remote, Toronto', 'CA'],
+    ['Kitchener-Waterloo, ON; Toronto, ON', 'CA'],
+    ['Canada - Remote (ON, AB, BC, or NS Only)', 'CA'],
+    ['Bangalore, Karnataka', 'IN'],
+    ['Bengaluru; United States', 'IN'],
+    ['Bannikuppe (Bidadi), KA, India', 'IN'],
+    ['Hyderabad, Pakistan', 'OTHER'],
+    ['Hamilton, New Zealand', 'OTHER'],
     ['', '']
   ])
     assert.equal(countryOf(t), c, t);
@@ -285,4 +304,13 @@ test('real board answers keep country, place and pay', () => {
     }
   ])[0];
   assert.deepEqual([l.country, l.city], ['CA', 'New York; Toronto']);
+});
+test('a country in the title does not move a job that has a place', () => {
+  const g = (title, place) =>
+    boardJobs(
+      { ats: 'greenhouse', token: 'x' },
+      { jobs: [{ id: 1, title, location: { name: place }, absolute_url: 'https://x.com/1' }] }
+    )[0].country;
+  assert.equal(g('Manager, Communications (West, Canada & Social Impact)', 'United States - Remote'), 'OTHER');
+  assert.equal(g('Account Manager, Canada', 'Remote'), 'CA');
 });

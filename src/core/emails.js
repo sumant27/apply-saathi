@@ -1,5 +1,5 @@
 // Finding published addresses. Nothing here ever builds or guesses an address.
-import { decodeEntities, rootDomain, uniq, htmlToText } from './util.js';
+import { decodeEntities, rootDomain, plainLetters, uniq, htmlToText } from './util.js';
 
 export const EMAIL_RX = /[a-z0-9][a-z0-9._%+'-]*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}/gi;
 const FREE =
@@ -34,7 +34,7 @@ const NOT_A_NAME = '(?<![\\w.-])(?!(?:us|me|now|here|online|out|it|on|to|at|is|f
 const SPACED = new RegExp(`${NOT_A_NAME}([a-z0-9._%+-]+)\\s*@\\s+([a-z0-9-]+\\.[a-z]{2,})`, 'gi');
 const SPACE_BEFORE = new RegExp(`${NOT_A_NAME}([a-z0-9._%+-]+)\\s+@([a-z0-9-]+\\.[a-z]{2,})`, 'gi');
 export function unmask(t) {
-  return String(t ?? '')
+  return plainLetters(t)
     .replace(/\s*(?:\[|\(|\{|<)\s*(?:at|@)\s*(?:\]|\)|\}|>)\s*/gi, '@')
     .replace(/\s*(?:\[|\(|\{|<)\s*(?:dot|\.)\s*(?:\]|\)|\}|>)\s*/gi, '.')
     .replace(

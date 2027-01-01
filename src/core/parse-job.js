@@ -10,28 +10,15 @@ import {
   hostOf,
   parseCsv,
   coKey,
-  titleCase
+  plainLetters
 } from './util.js';
 import { emailsInText, emailsInHtml, rankEmails, emailContext, emailUse, isFreeMail } from './emails.js';
-import { FAMILIES } from './skills.js';
+import { ROLE, readPost, salaryOf, unmark } from './post.js';
 import { countryOf, countryInText } from './place.js';
 import { CITY_RX } from './parse-cv.js';
 import { workMode } from './ats.js';
 
-const ROLE = new RegExp(
-  Object.values(FAMILIES)
-    .map(f => f.rx.source)
-    .filter(s => s !== '$^')
-    .join('|') +
-    '|\\b(intern|trainee|executive|officer|manager|lead|head|analyst|consultant|associate|specialist|engineer|designer|representative|operator|helper|supervisor|worker|staff|librarian|counsell?or|coach|accountant)\\b',
-  'i'
-);
 export { countryOf };
-export const cityName = s => {
-  const m = CITY_RX.exec(String(s ?? ''));
-  return m ? titleCase(m[0]) : '';
-};
-
 export function yearsNeeded(text) {
   const t = norm(text).replace(/[\u2013\u2014]/g, '-');
   let m = /(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)/.exec(t);
@@ -47,27 +34,23 @@ export function yearsNeeded(text) {
 }
 export const closingDate = t => {
   const m =
-    /(?:last date|apply (?:by|before)|closing date|deadline|closes? on|walk[- ]?in (?:on|date))\s*(?:to apply|for application|of application|is)?\s*[:\-]?\s*(?:on\s+)?((?:\d{1,2}(?:st|nd|rd|th)?[\s/-](?:[a-z]{3,9}|\d{1,2})[\s,/-]+\d{2,4})|(?:[a-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}))/i.exec(
+    /(?:last date|apply by|closing date|deadline|closes? on|(?:on or )?before|latest by|till|walk[- ]?in (?:on|date))\s*(?:to apply|for application|of application|is)?\s*[:\-]?\s*(?:on\s+)?((?:\d{1,2}(?:st|nd|rd|th)?[\s/-](?:[a-z]{3,9}|\d{1,2})[\s,/-]+\d{2,4})|(?:[a-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}))/i.exec(
       String(t ?? '')
     );
   return m ? clean(m[1]) : '';
 };
-const SAL =
-  /(?:(?:salary|ctc|pay|package|stipend|wage)[^\n]{0,24}?)?((?:₹|rs\.?|inr|cad|c\$|\$)\s*[\d,.]+\s*(?:k|lakh|lac|lpa|l)?(?:\s*(?:-|to|\u2013)\s*(?:₹|rs\.?|inr|cad|c\$|\$)?\s*[\d,.]+\s*(?:k|lakhs?|lacs?|lpa|l)?)?(?:\s*(?:\/|per|an?|p\.?)\s*(?:hour|hr|month|year|annum|m|a)\b\.?)?|\d[\d.]*\s*(?:-|to|\u2013)\s*\d[\d.]*\s*(?:lpa|lakhs?|lacs?)(?: per annum)?)/i;
-export const salaryOf = t => {
-  const m = SAL.exec(String(t ?? ''));
-  return m ? clean(m[1]) : '';
-};
-
+// "No registration fee" is good news, "No experience. Registration fee 500" is not
+const NO_FEE =
+  /\b(?:no|without|zero|free of|(?:never|not|don.?t|doesn.?t) (?:ask|charge|pay|take)\w*(?: for)?)\s+(?:(?:any|a|the|kind of|hidden|extra|registration|processing|security|training|joining|application|interview|uniform|service|visa|agency|placement|consultancy|or|and)[\s,/&]+){0,6}(?:fees?|deposits?|charges?|money|amount)\b/i;
 // Warning signs. They warn; the person decides.
 export function scamSigns(j) {
   const t = `${j.title} ${j.text}`,
     out = [];
   if (
-    (/\b(registration|processing|security|training|refundable|joining|application|interview|uniform|laptop|id ?card)\s*(fee|fees|deposit|charges?|amount|money)\b/i.test(
+    (/\b(registration|processing|security|training|refundable|joining|application|interview|uniform|laptop|id ?card|service|visa|agency|placement|consultancy|documentation|file)\s*(fee|fees|deposit|charges?|amount|money)\b/i.test(
       t
     ) &&
-      !/\b(no|without|never|not)\b[^.]{0,30}\b(fee|fees|deposit|charges?)\b/i.test(t)) ||
+      !NO_FEE.test(t)) ||
     /\bpay\b[^.]{0,30}\b(to (confirm|book|reserve)|before (joining|interview))\b/i.test(t)
   )
     out.push('fee');
@@ -95,85 +78,32 @@ export function scamSigns(j) {
 }
 export const STRONG_SIGNS = ['fee', 'papers', 'easyMoney', 'guarantee'];
 
-const label = (t, rx) => {
-  const m = new RegExp(`(?:^|\\n|\\s{2,}|[|.])\\s*(?:${rx})\\s*[:\\-\\u2013]\\s*([^\\n|]{2,90})`, 'i').exec(t);
-  return m ? clean(m[1]).replace(/[.,;]$/, '') : '';
-};
-const NOT_TITLE =
-  /^(we are|we're|urgent|hiring|job|jobs|vacanc|career|walk|opening|apply|send|contact|salary|location|about|dear|hello|hi|note|dm|comment|follow|share|like|#|http|requirement|required|position|experience|qualification)/i;
-function titleFrom(t) {
-  const l = label(t, 'job title|position|role|designation|post|vacancy|job role|profile|opening for|hiring for');
-  if (l && l.length < 80) return l.split(/\s{3,}|,\s*(?:location|experience|salary)/i)[0];
-  let m =
-    /(?:we(?:'|\u2019)?\s?a?re (?:currently )?(?:hiring|looking for|seeking)|now hiring|hiring|looking for|urgent(?:ly)? (?:requirement|required|hiring)(?: of| for)?|requires?|wanted|vacanc(?:y|ies) for|openings? for|recruiting|required)\s*[:!\-\u2013]*\s*(?:an?\s+|the\s+|experienced\s+)?([a-z][\w&/+.# ()-]{2,70})/i.exec(
-      t
-    );
-  if (m && /^[A-Z]/.test(m[1])) {
-    const x = clean(m[1].split(/\s+(?:at|in|for|with|to|who|having|@|on)\s|[.!:]\s|\s-\s|,/)[0]);
-    if (x && (ROLE.test(x) || x.split(' ').length <= 5) && !/^(urgent|now|immediately|candidates?|people|you)$/i.test(x))
-      return x;
-  }
-  const line = t
-    .split('\n')
-    .map(clean)
-    .find(x => x.length < 75 && ROLE.test(x) && !NOT_TITLE.test(x) && !/@|http/.test(x));
-  return line
-    ? clean(
-        line
-          .split(/\s+\|\s+|\s+[\u2013\u2014-]\s+/)[0]
-          .replace(/\s*\((?:[^)]*(?:year|yr|fresher|exp)[^)]*|\d+ posts?)\)\s*$/i, '')
-      )
-    : '';
-}
-function companyFrom(t, emails) {
-  const l = label(t, 'company(?: name)?|organi[sz]ation|employer|school(?: name)?|firm|client');
-  if (l && l.length < 70) return l;
-  let m =
-    /(?:^|\n|[.!]\s)\s*([A-Z][\w&.,'() -]{2,60}?)\s+(?:is|are)\s+(?:now |currently |urgently )?(?:hiring|looking|seeking|recruiting|inviting)/.exec(
-      t
-    );
-  if (m && !/^(we|they|our|who|team)\b/i.test(m[1])) return clean(m[1]);
-  m = /\b(?:at|join|with)\s+([A-Z][\w&.'-]+(?:\s+(?:[A-Z&][\w&.'-]*|of|and|for)){0,5})/.exec(t);
-  if (m && !CITY_RX.test(m[1]) && !/^(Our|The|A|An|Us|Your)$/.test(m[1])) return clean(m[1].replace(/\s+(?:of|and|for)$/, ''));
-  m = t
-    .split('\n')
-    .map(clean)
-    .find(
-      x =>
-        x.length < 60 &&
-        /\b(pvt|ltd|limited|inc\.?|llp|corp|school|academy|college|hospital|institute|university|technologies|solutions|infotech|consultants?)\b/i.test(
-          x
-        ) &&
-        !/[@:]/.test(x)
-    );
-  return m || '';
-}
-export function jobFromText(text, { source = 'paste', url = '' } = {}) {
-  const t = String(text ?? '')
-    .replace(/\r/g, '')
-    .split('\n')
-    .map(l => l.replace(/[ \t]+$/, ''))
-    .join('\n');
+export function jobFromText(text, { source = 'paste', url = '', page = false } = {}) {
+  const post = readPost(text, { page }),
+    t = post.text;
   const found = emailsInText(t);
   const links = uniq((t.match(/https?:\/\/[^\s<>"')]+/g) || []).map(u => safeUrl(u.replace(/[.,;]+$/, ''))).filter(Boolean));
-  const city = label(t, 'location|place|city|job location|work location') || cityName(t);
-  const j = {
-    title: titleFrom(t),
-    company: companyFrom(t, found),
-    city: clean(city).slice(0, 60),
-    country: countryOf(city) || countryInText(t),
-    text: t.trim(),
+  return dress({
+    ...post,
+    city: clean(post.city).slice(0, 60),
+    country: countryOf(post.city) || countryInText(t),
     url: url || links.find(u => !/linkedin|instagram|facebook|wa\.me|t\.me/.test(u)) || '',
     emails: rankEmails(found, t).map(e => ({ ...e, kind: 'post', url })),
     source
-  };
-  return dress(j);
+  });
+}
+// A post with several openings, once the person's own is picked: its years often stand on its own line
+export function forRole(j, role) {
+  const lines = j.text.split('\n'),
+    own = r => yearsNeeded(lines.find(l => norm(l).includes(norm(r)))),
+    years = own(role);
+  return { title: role, years: years || (j.roles.some(own) ? null : j.years) };
 }
 // One newspaper cutting or group post can hold several openings, each with its own address
 const AD_HEAD =
   /^\W*(required|wanted|vacanc(y|ies)|hiring|urgent(ly)? (required|requirement|hiring)|we are hiring|situations? vacant|walk[- ]?in|requires?)\b/i;
 export function splitAds(text) {
-  const t = String(text ?? ''),
+  const t = unmark(text),
     mails = emailsInText(t);
   if (mails.length < 2 || (new Set(mails.map(e => rootDomain(e.split('@')[1]))).size < 2 && !mails.every(isFreeMail))) return [t];
   const lines = t.split('\n'),
@@ -289,7 +219,7 @@ export function jobFromHtml(html, url, text) {
   } else {
     const ttl = meta(h, 'og:title') || clean(htmlToText((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(h) || [])[1]));
     const h1 = clean(htmlToText((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(h) || [])[1]));
-    const guess = jobFromText(body.slice(0, 12000), { url });
+    const guess = jobFromText(body.slice(0, 12000), { url, page: true });
     const pick =
       [h1, ttl.split(/\s+[|\u2013\u2014-]\s+|\s+at\s+/)[0], guess.title].find(x => x && ROLE.test(x) && x.length < 90) ||
       guess.title ||
@@ -297,6 +227,8 @@ export function jobFromHtml(html, url, text) {
       ttl;
     j = {
       ...guess,
+      years: guess.years || undefined,
+      roles: guess.roles?.includes(clean(pick)) ? guess.roles : undefined,
       title: clean(pick),
       company: guess.company || meta(h, 'og:site_name') || (/\sat\s+(.+?)(?:\s+[|\u2013\u2014-]|$)/.exec(ttl) || [])[1] || '',
       text: body.slice(0, 20000),
@@ -318,7 +250,7 @@ export function dress(j) {
   r.url = safeUrl(r.url);
   r.applyUrl = safeUrl(r.applyUrl);
   r.site = safeUrl(r.site);
-  r.text = String(r.text || '').slice(0, 14000);
+  r.text = plainLetters(r.text || '').slice(0, 14000);
   r.emails = emails.map(e => ({ ...e, url: safeUrl(e.url) }));
   r.title = clean(r.title).slice(0, 140);
   r.company = clean(r.company).slice(0, 120);
@@ -329,8 +261,14 @@ export function dress(j) {
   }
   r.mode =
     j.mode ||
-    workMode(r.city, r.title, /\b(work from home|fully remote|remote (?:role|position|job))\b/i.exec(r.text || '')?.[0]);
-  r.years = j.years || yearsNeeded(r.text);
+    workMode(
+      r.city,
+      r.title,
+      /\b(work from home|wfh|(?:fully|100%) remote|remote (?:role|position|job|work))\b|(?:^|\n|[.|:\u2022])\s*(remote)\b(?! (?:control|sens|support))/i.exec(
+        r.text || ''
+      )?.[0]
+    );
+  r.years = j.years === undefined ? yearsNeeded(r.text) : j.years;
   r.salary = j.salary || salaryOf(r.text);
   r.closes = j.closes || closingDate(r.text);
   r.signs = scamSigns(r);

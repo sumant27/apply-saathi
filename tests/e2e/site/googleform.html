@@ -1,16 +1,147 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Teacher application, Green School</title><style>body{font:16px sans-serif;max-width:640px;margin:30px auto}[role=listitem]{margin:18px 0}[role=radio],[role=checkbox]{display:inline-block;width:16px;height:16px;border:1px solid #555}[aria-checked=true]{background:#246}[role=listbox]{border:1px solid #777;padding:6px;width:220px}.pop{border:1px solid #999}.pop div{padding:4px}</style></head><body><form id="f" method="post" action="/forms/d/e/x/formResponse"><div role="heading">Teacher application</div><div role="list">
-<div role="listitem"><div><div role="heading" id="i1"><span>Full Name</span><span id="i2" aria-label="Required question"> *</span></div></div><input type="text" aria-labelledby="i1 i2" required></div>
-<div role="listitem"><div><div role="heading" id="i3"><span>Mobile number (10 digits)</span><span> *</span></div></div><input type="text" aria-labelledby="i3" required maxlength="10"></div>
-<div role="listitem"><div><div role="heading" id="i5"><span>Post applied for</span></div></div><input type="text" aria-labelledby="i5"></div>
-<div role="listitem"><div><div role="heading" id="i7"><span>Total teaching experience</span><span> *</span></div></div><div role="radiogroup" aria-labelledby="i7" aria-required="true"><label><div role="radio" aria-label="0-2 years" data-value="0-2 years" aria-checked="false" tabindex="0"></div><span>0-2 years</span></label><label><div role="radio" aria-label="3-5 years" data-value="3-5 years" aria-checked="false" tabindex="0"></div><span>3-5 years</span></label><label><div role="radio" aria-label="6+ years" data-value="6+ years" aria-checked="false" tabindex="0"></div><span>6+ years</span></label></div></div>
-<div role="listitem"><div><div role="heading" id="i9"><span>Boards you have worked with</span><span> *</span></div></div><div role="list" aria-labelledby="i9"><div><div role="checkbox" aria-label="CBSE" aria-checked="false" tabindex="0"></div><span>CBSE</span></div><div><div role="checkbox" aria-label="ICSE" aria-checked="false" tabindex="0"></div><span>ICSE</span></div><div><div role="checkbox" aria-label="State board" aria-checked="false" tabindex="0"></div><span>State board</span></div></div></div>
-<div role="listitem"><div><div role="heading" id="i11"><span>City</span><span> *</span></div></div><div role="listbox" aria-expanded="false" aria-labelledby="i11" aria-required="true" tabindex="0" id="lb"><div role="option" aria-selected="true" data-value=""><span>Choose</span></div></div><div class="popbox"></div></div>
-<div role="listitem"><div><div role="heading" id="i13"><span>Upload your resume</span><span> *</span></div></div><div><div role="button" tabindex="0" aria-label="Add file">Add file</div></div></div>
-</div><div role="button" tabindex="0" id="go"><span>Submit</span></div></form>
-<script>
-for (const r of document.querySelectorAll('[role=radio]')) r.addEventListener('click', () => r.closest('[role=radiogroup]').querySelectorAll('[role=radio]').forEach(x => x.setAttribute('aria-checked', String(x === r))));
-for (const c of document.querySelectorAll('[role=checkbox]')) c.addEventListener('click', () => c.setAttribute('aria-checked', String(c.getAttribute('aria-checked') !== 'true')));
-const lb = document.getElementById('lb'), pop = document.querySelector('.popbox');
-lb.addEventListener('click', () => { lb.setAttribute('aria-expanded', 'true'); pop.className = 'popbox pop'; pop.replaceChildren(...['Chandigarh', 'Mohali', 'Panchkula'].map(x => { const d = document.createElement('div'); d.setAttribute('role', 'option'); d.setAttribute('data-value', x); d.textContent = x; d.onclick = () => { lb.innerHTML = `<div role="option" aria-selected="true" data-value="${x}"><span>${x}</span></div>`; lb.setAttribute('aria-expanded', 'false'); pop.replaceChildren(); }; return d; })); });
-document.getElementById('go').addEventListener('click', () => document.getElementById('f').submit());
-</script></body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Teacher application, Green School</title>
+    <style>
+      body {
+        font: 16px sans-serif;
+        max-width: 640px;
+        margin: 30px auto;
+      }
+      [role='listitem'] {
+        margin: 18px 0;
+      }
+      [role='radio'],
+      [role='checkbox'] {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 1px solid #555;
+      }
+      [aria-checked='true'] {
+        background: #246;
+      }
+      [role='listbox'] {
+        border: 1px solid #777;
+        padding: 6px;
+        width: 220px;
+      }
+      .pop {
+        border: 1px solid #999;
+      }
+      .pop div {
+        padding: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="f" method="post" action="/forms/d/e/x/formResponse">
+      <div role="heading">Teacher application</div>
+      <div role="list">
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i1"><span>Full Name</span><span id="i2" aria-label="Required question"> *</span></div>
+          </div>
+          <input type="text" aria-labelledby="i1 i2" required />
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i3"><span>Mobile number (10 digits)</span><span> *</span></div>
+          </div>
+          <input type="text" aria-labelledby="i3" required maxlength="10" />
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i5"><span>Post applied for</span></div>
+          </div>
+          <input type="text" aria-labelledby="i5" />
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i7"><span>Total teaching experience</span><span> *</span></div>
+          </div>
+          <div role="radiogroup" aria-labelledby="i7" aria-required="true">
+            <label
+              ><div role="radio" aria-label="0-2 years" data-value="0-2 years" aria-checked="false" tabindex="0"></div>
+              <span>0-2 years</span></label
+            ><label
+              ><div role="radio" aria-label="3-5 years" data-value="3-5 years" aria-checked="false" tabindex="0"></div>
+              <span>3-5 years</span></label
+            ><label
+              ><div role="radio" aria-label="6+ years" data-value="6+ years" aria-checked="false" tabindex="0"></div>
+              <span>6+ years</span></label
+            >
+          </div>
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i9"><span>Boards you have worked with</span><span> *</span></div>
+          </div>
+          <div role="list" aria-labelledby="i9">
+            <div>
+              <div role="checkbox" aria-label="CBSE" aria-checked="false" tabindex="0"></div>
+              <span>CBSE</span>
+            </div>
+            <div>
+              <div role="checkbox" aria-label="ICSE" aria-checked="false" tabindex="0"></div>
+              <span>ICSE</span>
+            </div>
+            <div>
+              <div role="checkbox" aria-label="State board" aria-checked="false" tabindex="0"></div>
+              <span>State board</span>
+            </div>
+          </div>
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i11"><span>City</span><span> *</span></div>
+          </div>
+          <div role="listbox" aria-expanded="false" aria-labelledby="i11" aria-required="true" tabindex="0" id="lb">
+            <div role="option" aria-selected="true" data-value=""><span>Choose</span></div>
+          </div>
+          <div class="popbox"></div>
+        </div>
+        <div role="listitem">
+          <div>
+            <div role="heading" id="i13"><span>Upload your resume</span><span> *</span></div>
+          </div>
+          <div><div role="button" tabindex="0" aria-label="Add file">Add file</div></div>
+        </div>
+      </div>
+      <div role="button" tabindex="0" id="go"><span>Submit</span></div>
+    </form>
+    <script>
+      for (const r of document.querySelectorAll('[role=radio]'))
+        r.addEventListener('click', () =>
+          r
+            .closest('[role=radiogroup]')
+            .querySelectorAll('[role=radio]')
+            .forEach(x => x.setAttribute('aria-checked', String(x === r)))
+        );
+      for (const c of document.querySelectorAll('[role=checkbox]'))
+        c.addEventListener('click', () => c.setAttribute('aria-checked', String(c.getAttribute('aria-checked') !== 'true')));
+      const lb = document.getElementById('lb'),
+        pop = document.querySelector('.popbox');
+      lb.addEventListener('click', () => {
+        lb.setAttribute('aria-expanded', 'true');
+        pop.className = 'popbox pop';
+        pop.replaceChildren(
+          ...['Chandigarh', 'Mohali', 'Panchkula'].map(x => {
+            const d = document.createElement('div');
+            d.setAttribute('role', 'option');
+            d.setAttribute('data-value', x);
+            d.textContent = x;
+            d.onclick = () => {
+              lb.innerHTML = `<div role="option" aria-selected="true" data-value="${x}"><span>${x}</span></div>`;
+              lb.setAttribute('aria-expanded', 'false');
+              pop.replaceChildren();
+            };
+            return d;
+          })
+        );
+      });
+      document.getElementById('go').addEventListener('click', () => document.getElementById('f').submit());
+    </script>
+  </body>
+</html>

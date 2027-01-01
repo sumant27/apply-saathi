@@ -1,16 +1,32 @@
 // Small helpers shared by every part of the app. No DOM, so they also run in the service worker and in Node tests.
 export const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Bold, boxed or small-capital letters that posts are decorated with are separate characters, and so is the joined "fi"
+// that comes out of a PDF. All of them become the ordinary letters they stand for.
+const SMALL =
+  '\u1d00\u0299\u1d04\u1d05\u1d07\ua730\u0262\u029c\u026a\u1d0a\u1d0b\u029f\u1d0d\u0274\u1d0f\u1d18\u01eb\u0280\ua731\u1d1b\u1d1c\u1d20\u1d21\u028f\u1d22';
+export const plainLetters = s => {
+  const t = String(s ?? '');
+  if (!/[^\u0000-\u01ea\u2010-\u2026\u0900-\u0a7f]/.test(t)) return t;
+  return t
+    .replace(/[\u0332-\u0338]/g, '')
+    .replace(
+      /[\ufb00-\ufb06\uff01-\uff5e\u24b6-\u24e9\u2102\u210a-\u2113\u2115\u2119-\u211d\u2124\u2128\u212c\u212d\u212f-\u2131\u2133\u2134\u{1d400}-\u{1d7ff}\u{1f130}-\u{1f149}]/gu,
+      c => c.normalize('NFKC')
+    )
+    .replace(/[\u{1f150}-\u{1f169}\u{1f170}-\u{1f189}]/gu, c => String.fromCharCode(65 + ((c.codePointAt(0) - 0x1f150) % 32)))
+    .replace(new RegExp(`[${SMALL}]`, 'g'), c => 'abcdefghijklmnopqrstuvwyz'[SMALL.indexOf(c)]);
+};
 export const clean = s =>
-  String(s ?? '')
+  plainLetters(s)
     .replace(/[\u00a0\u2007\u202f]/g, ' ')
-    .replace(/[\u200b-\u200d\ufeff]/g, '')
+    .replace(/(?<![\u0900-\u0dff])[\u200c\u200d]|[\u200b\ufeff\u00ad]/g, '')
     .replace(/[ \t]+/g, ' ')
     .trim();
 export const norm = s =>
   clean(s)
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[\u0300-\u036f\u200c\u200d]/g, '');
 export const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const uniq = (a, key = x => x) => {
   const seen = new Set();

@@ -329,7 +329,7 @@ const DB = (f, a) =>
   `(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('apply-saathi',1);q.onsuccess=()=>r(q.result)});const all=s=>new Promise(r=>{const q=d.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result)});const put=(s,v)=>new Promise(r=>{const t=d.transaction(s,'readwrite');t.objectStore(s).put(v);t.oncomplete=()=>{const b=new BroadcastChannel('as-db');b.postMessage({s,id:'*'});b.close();r()}});const out=await (${f})({all,put},...${JSON.stringify(a)});d.close();return out})()`;
 export async function start({ dir = 'dist-test', shots = '/tmp/shots' } = {}) {
   const s = serve();
-  const ext = new URL(`../../${dir}`, import.meta.url).pathname;
+  const ext = decodeURIComponent(new URL(`../../${dir}`, import.meta.url).pathname);
   const prof = mkdtempSync(join(tmpdir(), 'as-'));
   const ctx = await chromium.launchPersistentContext(prof, {
     executablePath: '/usr/bin/google-chrome',
