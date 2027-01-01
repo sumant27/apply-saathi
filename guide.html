@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#dde9f2">
+<title>Apply Saathi: kaise lagayein aur chalayein</title>
+<link rel="icon" href="icons/48.png">
+<style>
+@font-face { font-family: Anek; src: url(ui/Anek-400.woff2); font-weight: 400; }
+@font-face { font-family: Anek; src: url(ui/Anek-500.woff2); font-weight: 500; }
+@font-face { font-family: Anek; src: url(ui/Anek-600.woff2); font-weight: 600; }
+@font-face { font-family: Anek; src: url(ui/Anek-700.woff2); font-weight: 700; }
+:root { --sky: #dde9f2; --sky2: #edf4f9; --paper: #fff; --ink: #1b2a4a; --soft: #54627c; --post: #1f4e9e; --red: #b3262e; --manila: #f5e6c2; --note: #c98a1b; --rule: #c3d3e0; color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 400 17px/1.55 Anek, system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+a { color: var(--post); }
+main { max-width: 760px; margin: 0 auto; padding: 22px 16px 80px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.cover { border: 8px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, repeating-linear-gradient(-45deg, var(--red) 0 13px, #fff 13px 23px, var(--post) 23px 36px, #fff 36px 46px) border-box; padding: 24px 22px; display: grid; gap: 14px; }
+.cover img { display: block; }
+h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 23px; line-height: 1.25; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
+section { background: var(--paper); border: 1px solid var(--rule); padding: 20px; display: grid; gap: 12px; }
+ol, ul { padding-left: 24px; display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
+li::marker { color: var(--soft); }
+.go { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 9px 18px; border: 1.3px solid var(--post); border-radius: 3px; font-weight: 600; text-decoration: none; color: var(--post); background: #fff; }
+.btn.pri { background: var(--post); color: #fff; }
+.soft { color: var(--soft); font-size: 15.5px; }
+.note { background: var(--manila); border-left: 4px solid var(--note); padding: 11px 14px; }
+code { font: 14.5px ui-monospace, Consolas, monospace; background: var(--sky2); padding: 2px 6px; overflow-wrap: anywhere; }
+.addr { display: block; margin-top: 5px; padding: 8px 10px; }
+section { grid-template-columns: minmax(0, 1fr); }
+.wide { overflow-x: auto; margin-top: 6px; }
+.wide td, .wide th { min-width: 84px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--rule); }
+th { font-weight: 600; background: var(--sky2); }
+nav ul { list-style: none; padding: 0; gap: 2px; }
+nav a { display: block; padding: 7px 0; }
+details > summary { cursor: pointer; font-weight: 600; padding: 7px 0; }
+details > p, details > ol, details > ul { margin-top: 4px; }
+:focus-visible { outline: 3px solid #5b97d8; outline-offset: 2px; }
+@media (min-width: 620px) { section { padding: 24px 28px; } nav ul { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+@media print { body { background: #fff; } .go, nav { display: none; } section { border: 0; padding: 8px 0; } }
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+<img src="icons/192.png" width="64" height="64" alt="">
+<h1>Apply Saathi</h1>
+<p>CV banao, openings dhoondho, aur apne Gmail se apply karo. Free hai. Aapka CV aur saara data aapke apne phone ya laptop mein hi rehta hai.</p>
+<div class="go"><a class="btn pri" href="./">Phone par kholo</a><a class="btn" href="#laptop">Laptop par lagao</a></div>
+</header>
+
+<nav aria-label="Is guide mein"><section><h2>Is guide mein</h2><ul>
+<li><a href="#phone">Phone par lagana</a></li>
+<li><a href="#laptop">Laptop par lagana</a></li>
+<li><a href="#pehla">Pehli baar ke paanch kaam</a></li>
+<li><a href="#roz">Roz ka tareeka</a></li>
+<li><a href="#hr">HR ka email kahan se milta hai</a></li>
+<li><a href="#dono">Phone aur laptop dono par</a></li>
+<li><a href="#sheet">Group ki sheet</a></li>
+<li><a href="#update">Naya version lagana</a></li>
+<li><a href="#niyam">App kya kabhi nahi karta</a></li>
+<li><a href="#atka">Kuch atak jaye to</a></li>
+<li><a href="#setup">Jo app baant raha hai uske liye</a></li>
+</ul></section></nav>
+
+<section id="phone">
+<h2>Phone par lagana</h2>
+<ol>
+<li>Dost ka bheja hua link <b>Chrome</b> mein kholo. Link nahi hai to <a href="./">yahan se kholo</a>.</li>
+<li><b>Android:</b> Chrome ka menu (teen dots) kholo, <b>Add to Home screen</b> dabao, phir <b>Install</b>.<br><b>iPhone:</b> browser ka Share button dabao, phir <b>Add to Home Screen</b>.</li>
+<li>Ab Instagram, WhatsApp ya LinkedIn mein job dikhe to screenshot lo, <b>Share</b> dabao aur <b>Apply Saathi</b> chuno. Ad ka email, post aur sheher app khud padh lega.</li>
+</ol>
+<p class="soft">iPhone par share list mein app nahi aata. Wahan app kholo, "Job daalo" dabao aur photo chuno.</p>
+<p class="note">Phone par email tabhi jaate hain jab app khula ho. Company ki site ka form khud bharna aur company ki site par email dhoondhna sirf laptop par hota hai.</p>
+</section>
+
+<section id="laptop">
+<h2>Laptop par lagana</h2>
+<p>Windows, Mac aur Chromebook, teeno par ek jaisa hai. Chrome chahiye.</p>
+<ol>
+<li>Dost ne ZIP file bheji hai to wahi lo, usme Gmail ka setup pehle se hai. Nahi to <a href="Apply-Saathi-laptop.zip">yahan se ZIP download karo</a>.</li>
+<li>ZIP ko kholo. <b>Windows:</b> file par right click, phir <b>Extract All</b>. <b>Mac:</b> file par double click. <b>Chromebook:</b> Files app mein ZIP par double click, andar ka folder copy karke <b>My files</b> mein paste karo.</li>
+<li>"Apply Saathi" folder ko aisi jagah rakho jahan se delete na ho, jaise Documents. Folder hata diya to app band ho jayega.</li>
+<li>Chrome ke address bar mein yeh likho aur Enter dabao: <code>chrome://extensions</code></li>
+<li>Upar daayi taraf <b>Developer mode</b> on karo. Ise on hi rehne do, band karoge to app bhi band ho jayega.</li>
+<li><b>Load unpacked</b> dabao aur "Apply Saathi" folder chuno. App khud khul jayega.</li>
+<li>Chrome mein upar puzzle jaisa icon dabao aur Apply Saathi ke saamne pin dabao, taaki icon hamesha dikhe.</li>
+</ol>
+<p class="soft">Kisi aur dost ka ZIP lagaya hai aur Gmail wala button nahi dikhta? App mein Settings, Gmail kholo aur dost ka link wahan paste karo.</p>
+</section>
+
+<section id="pehla">
+<h2>Pehli baar ke paanch kaam</h2>
+<ol>
+<li><b>Purana CV daalo.</b> PDF, Word, photo ya LinkedIn ka PDF. CV nahi hai to khaali jagah bharo.</li>
+<li><b>Har hissa ek baar dekho</b> aur "Yeh sahi hai" dabao. App sirf wahi likhta hai jo aapne sahi bola ho.</li>
+<li><b>Laptop par:</b> "Haan, allow karo" dabao. Chrome poochhega "Read and change all your data on all websites". Iska matlab app company ki site khol aur padh sakega. <b>Allow</b> dabao. <b>Phone par:</b> app ko home screen par lagao.</li>
+<li><b>Gmail jodo.</b> Login Google ke apne page par hota hai. App sirf bhej sakta hai, aapke email padh nahi sakta.</li>
+<li><b>Letter ka pattern ek baar padho</b> aur OK karo. Har job mein sirf company, post aur aapke kaam ke points badlenge.</li>
+</ol>
+<details><summary>Gmail jodte waqt "Google hasn't verified this app" aaye to</summary>
+<p>Yeh doston ki private app hai, isliye Google yeh dikhata hai. <b>Advanced</b> dabao, phir <b>Go to Apply Saathi</b>. Agle page par email bhejne wale box par tick karo aur <b>Continue</b> dabao. Yeh tabhi karo jab link aapke apne dost ne diya ho.</p></details>
+<p class="note"><b>Practice mode</b> shuru mein chalu rehta hai: har email aapke apne Gmail par aata hai, company ko nahi. Ek-do dekh lo, theek lage to Settings mein band kar do.</p>
+</section>
+
+<section id="roz">
+<h2>Roz ka tareeka</h2>
+<ol>
+<li><b>Openings</b> kholo. Sheher, match aur apply ke tareeke se filter karo.</li>
+<li>Jo pasand aaye us par tick karo, ya poori list par ek saath.</li>
+<li><b>"5 par apply karo"</b> dabao. App har job ke liye CV aur letter banata hai.</li>
+<li>Email wali jobs Gmail se jaati hain. Laptop par office time mein, ek-ek karke, aur 15 minute tak wapas le sakte ho. Phone par turant, aur 10 second tak wapas le sakte ho.</li>
+<li>Form wali jobs laptop par bhar kar khulti hain. Aap dekho, jo bacha ho bharo, aur <b>Submit aap dabao</b>.</li>
+<li><b>Tracker</b> mein har application ka hisaab hai: kab bheji, jawab aaya ya nahi, interview kab hai.</li>
+</ol>
+<h3>Nayi jobs kaise aati hain</h3>
+<ul>
+<li><b>Companies chuno:</b> app unki job list roz khud dekhta hai. Shuru karne ke liye India aur Canada ki list app mein hai.</li>
+<li><b>LinkedIn, Naukri, Instagram, Facebook:</b> yeh sites apps ko andar aane nahi deti, isliye login ya password mat do. Post ka text copy karo ya screenshot lo, app padh lega.</li>
+<li><b>Kisi bhi company ka page (laptop):</b> page kholo, upar Apply Saathi ka icon dabao, "Yeh page job mein daalo". Form khula ho to "Is page ka form bharo".</li>
+<li><b>WhatsApp par aayi JD:</b> PDF, Word ya photo, teeno chalti hain.</li>
+</ul>
+</section>
+
+<section id="hr">
+<h2>HR ka email kahan se milta hai</h2>
+<div class="wide"><table>
+<tr><th>Kahan se</th><th>Kaise</th></tr>
+<tr><td>Ad ke andar se</td><td>App khud nikaalta hai: text, screenshot, reel ka photo, PDF.</td></tr>
+<tr><td>Company ki apni site</td><td>Laptop par "Email dhoondho" dabao. App Careers aur Contact jaise page dekhta hai.</td></tr>
+<tr><td>Google search</td><td>"Address nikaalne ke aur tareeke" mein taiyaar search hai. Jo mile woh paste karo.</td></tr>
+<tr><td>Hunter</td><td>Zaroori nahi hai. Hunter ki apni site ya extension se dekh kar address paste karo. Ya free account ki key ek baar Settings mein daalo.</td></tr>
+<tr><td>Group ki sheet</td><td>Dost jo address ya referral daalein, woh sabko dikhta hai.</td></tr>
+</table></div>
+<p>App address ka andaaza kabhi nahi lagata. Har address ke saath likha hota hai ki kahan se mila.</p>
+</section>
+
+<section id="dono">
+<h2>Phone aur laptop dono par</h2>
+<p>Dono ka data alag rehta hai. Milane ke liye:</p>
+<ol>
+<li>Ek device par Settings, <b>Aapka data</b>, <b>Backup save karo</b>. Ek password chuno aur yaad rakho.</li>
+<li>File khud ko bhejo, jaise Google Drive ya WhatsApp se.</li>
+<li>Doosre device par <b>Backup wapas lao</b>, file chuno aur <b>Dono jodo</b>.</li>
+</ol>
+<p>Ab jahan ek se apply ho chuka hai, doosra wahan dobara apply nahi karega. Hafte mein ek baar kar lo.</p>
+</section>
+
+<section id="sheet">
+<h2>Group ki sheet</h2>
+<p>Ek Google Sheet jisme sab dost phone se jobs aur referral daal sakte hain. App ise roz padhta hai.</p>
+<ol>
+<li>Nayi Google Sheet banao. Pehli line mein yeh naam likho:
+<div class="wide"><table><tr><th>Type</th><th>Job title</th><th>Company</th><th>City</th><th>Email</th><th>Link</th><th>Notes</th><th>Your name</th></tr>
+<tr><td>Job</td><td>Accountant</td><td>Example Traders</td><td>Mohali</td><td>jobs@example.com</td><td></td><td>2 saal experience</td><td>Aman</td></tr>
+<tr><td>Referral</td><td></td><td>Example Bank</td><td></td><td></td><td></td><td>Meri behen wahan hai</td><td>Neha</td></tr></table></div></li>
+<li><b>File, Share, Publish to web</b> kholo. Sheet chuno, <b>Comma-separated values (.csv)</b> chuno, <b>Publish</b> dabao.</li>
+<li>Jo link mile use app ki Settings mein <b>Group ki sheet</b> mein paste karo.</li>
+</ol>
+<p class="note">Yeh link jiske paas ho woh sheet padh sakta hai. Phone number ya niji baatein isme mat likho.</p>
+</section>
+
+<section id="update">
+<h2>Naya version lagana</h2>
+<p><b>Phone:</b> kuch nahi karna, khud aa jata hai.</p>
+<p><b>Laptop:</b></p>
+<ol>
+<li>Pehle app mein Settings, <b>Backup save karo</b>.</li>
+<li>Nayi ZIP lo aur kholo. Purane "Apply Saathi" folder ki files hata kar usi folder mein nayi files daalo.</li>
+<li><code>chrome://extensions</code> kholo aur Apply Saathi ke card par gol teer (reload) dabao.</li>
+</ol>
+<p class="note"><b>Remove mat dabana.</b> Remove karne se app ke saath uska data bhi mit jata hai.</p>
+</section>
+
+<section id="niyam">
+<h2>App kya kabhi nahi karta</h2>
+<ul>
+<li>CV ya letter mein koi jhootha experience, skill ya degree nahi jodta.</li>
+<li>HR ke email ka andaaza nahi lagata.</li>
+<li>Din mein 20 se zyada email nahi bhejta. Shuru mein limit 5 hai.</li>
+<li>Form khud submit nahi karta. OTP aur "I'm not a robot" aap karte ho.</li>
+<li>Salary, visa ya citizenship ka jawab khud nahi deta. Aapne jo jawab save kiya ho wahi bharta hai.</li>
+<li>Job ke liye paise maangne wale ad par chetavni deta hai. Job ke liye kabhi paise mat do.</li>
+</ul>
+</section>
+
+<section id="atka">
+<h2>Kuch atak jaye to</h2>
+<details><summary>Laptop par app gayab ho gaya</summary><p><code>chrome://extensions</code> kholo. Developer mode on hai ya nahi dekho, aur folder apni jagah par hai ya nahi. Phir Apply Saathi ke card ka switch on karo.</p></details>
+<details><summary>"Load unpacked" ya Developer mode nahi dikhta</summary><p>School ya office ka Chromebook aksar ise band rakhta hai. Apne personal account wale laptop par lagao, ya phone wala page use karo.</p></details>
+<details><summary>Google likhta hai "redirect_uri_mismatch"</summary><p>App baantne wale dost ko batao: Google setup mein redirect address galat hai. Woh <a href="#setup">neeche wala hissa</a> dekhe. Aakhri <code>/</code> bhi chahiye.</p></details>
+<details><summary>Email gaya ya nahi, pakka nahi</summary><p>App mein "Pakka nahi" likha aaye to Gmail ka Sent folder dekho, phir "Gaya tha" ya "Nahi gaya" dabao. App khud dobara nahi bhejta, taaki company ko do email na jayein.</p></details>
+<details><summary>Form khula par bhara nahi</summary><p>Page par upar Apply Saathi ka icon dabao, phir "Is page ka form bharo". Kuch sites form ko band rakhti hain, wahan jawab khud likhne padte hain.</p></details>
+<details><summary>Phone mein data mit gaya</summary><p>Chrome ka "Clear browsing data" ya phone ki safai wali app ise mita sakti hai. Isliye app home screen par lagao aur kabhi-kabhi backup lo.</p></details>
+</section>
+
+<section id="setup">
+<h2>Jo app baant raha hai uske liye: Google setup</h2>
+<p>Yeh kaam <b>ek hi baar, ek hi insaan</b> karta hai, lagbhag 15 minute. Free hai, card nahi maanga jata. Iske baad dost sirf "Gmail jodo" dabate hain. Yeh na karo tab bhi app chalta hai, bas email Gmail mein taiyaar khulta hai aur Send khud dabana padta hai.</p>
+<ol>
+<li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noreferrer">Naya project banao</a>. Naam: Apply Saathi. <b>Create</b> dabao, aur upar dekh lo ki yahi project chuna hua hai.</li>
+<li><a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noreferrer">Gmail API kholo</a> aur <b>Enable</b> dabao.</li>
+<li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noreferrer">Google Auth platform kholo</a> aur <b>Get started</b> dabao. App name: Apply Saathi. Support email: apna. <b>Audience: External</b>. Contact email: apna. Policy par tick, <b>Create</b>.</li>
+<li>Baayi taraf <b>Audience</b> kholo aur <b>Publish app</b> dabao, phir Confirm. Status "In production" hona chahiye. "Testing" mein chhoda to har 7 din mein sabko Gmail dobara jodna padega.</li>
+<li><b>Data Access</b> kholo, <b>Add or remove scopes</b> dabao. Neeche wale box mein yeh do line paste karo, <b>Add to table</b>, <b>Update</b>, phir <b>Save</b>:
+<code class="addr">https://www.googleapis.com/auth/gmail.send</code>
+<code class="addr">https://www.googleapis.com/auth/userinfo.email</code></li>
+<li><b>Clients</b> kholo, <b>Create client</b> dabao. Type: <b>Web application</b> ("Chrome extension" nahi). <b>Authorized redirect URIs</b> mein yeh dono jodo, aakhri <code>/</code> ke saath:
+<code class="addr">https://aegnjnpmgkcbeladfkkadmlmggpjpoam.chromiumapp.org/</code>
+<code class="addr">https://sumant27.github.io/apply-saathi/</code></li>
+<li><b>Create</b> dabao aur <b>Client ID</b> copy karo. "Client secret" ki zaroorat nahi hai, use kahin mat daalo.</li>
+<li>Laptop par app kholo: Settings, sabse neeche <b>"Jo yeh app doston ko deta hai"</b>. Client ID paste karo.</li>
+<li>Apna Gmail jodo aur ek practice email bhej kar dekho.</li>
+<li>Wahin se <b>Doston ke liye ZIP banao</b> (laptop ke liye) aur <b>Phone wala link copy karo</b> (phone ke liye). Dono WhatsApp par bhej do. Isme aapka CV ya data nahi jata.</li>
+</ol>
+<p class="soft">Google aisi private app ko 100 logon tak chalne deta hai, aur har dost ko ek baar "Google hasn't verified this app" dikhata hai. Google ke naye button turant kaam na karein to 5 minute ruk kar try karo.</p>
+</section>
+<p class="soft">Is app ka <a href="https://github.com/sumant27/apply-saathi">code yahan hai</a>. Jo fonts aur tools lage hain unke licence <a href="licences.txt">yahan</a>.</p>
+</main>
+</body>
+</html>

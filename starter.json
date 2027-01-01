@@ -1,0 +1,28 @@
+{
+  "checked": "1 January 2027",
+  "employers": [
+    {"name": "Signity Solutions", "kind": "IT", "city": "Mohali", "country": "IN", "site": "https://www.signitysolutions.com/careers", "email": "careers@signitysolutions.com", "source": "https://www.signitysolutions.com/careers"},
+    {"name": "Cogniter Technologies", "kind": "IT", "city": "Chandigarh", "country": "IN", "site": "https://www.cogniter.com/it-jobs-in-chandigarh.aspx", "email": "jobs@cogniter.com", "source": "https://www.cogniter.com/it-jobs-in-chandigarh.aspx"},
+    {"name": "Apptunix", "kind": "IT", "city": "Mohali", "country": "IN", "site": "https://apptunix.com/?p=1929", "email": "hr@apptunix.com", "source": "https://apptunix.com/?p=1929"},
+    {"name": "Net Solutions", "kind": "IT, office", "city": "Chandigarh", "country": "IN", "site": "https://www.netsolutions.com/careers/"},
+    {"name": "smartData Enterprises", "kind": "IT, sales", "city": "Mohali", "country": "IN", "site": "https://www.smartdatainc.com/careers/"},
+    {"name": "XenonStack", "kind": "IT, office", "city": "Mohali", "country": "IN", "site": "https://talent.xenonstack.com/jobs/Careers"},
+    {"name": "Grazitti Interactive", "kind": "IT, marketing", "city": "Panchkula", "country": "IN", "site": "https://www.grazitti.com/company/careers/job-listing/"},
+    {"name": "Strawberry Fields High School", "kind": "Teaching", "city": "Chandigarh", "country": "IN", "site": "https://strawberryfieldshighschool.com/jobs-at-sfhs/"},
+    {"name": "Oakridge International School", "kind": "Teaching", "city": "Mohali", "country": "IN", "site": "https://www.nordangliaeducation.com/oakridge-mohali/careers"},
+    {"name": "Stripe", "kind": "IT, office", "city": "India", "country": "IN", "ats": "greenhouse", "token": "stripe"},
+    {"name": "Databricks", "kind": "IT, office", "city": "India", "country": "IN", "ats": "greenhouse", "token": "databricks"},
+    {"name": "MongoDB", "kind": "IT, office", "city": "India", "country": "IN", "ats": "greenhouse", "token": "mongodb"},
+    {"name": "Okta", "kind": "IT, office", "city": "India", "country": "IN", "ats": "greenhouse", "token": "okta"},
+    {"name": "Meesho", "kind": "IT, office", "city": "India", "country": "IN", "ats": "lever", "token": "meesho"},
+    {"name": "KOHO", "kind": "IT, office", "city": "Canada", "country": "CA", "ats": "ashby", "token": "koho"},
+    {"name": "StackAdapt", "kind": "IT, office", "city": "Canada", "country": "CA", "ats": "greenhouse", "token": "stackadapt"},
+    {"name": "Faire", "kind": "IT, office", "city": "Canada", "country": "CA", "ats": "greenhouse", "token": "faire"},
+    {"name": "Hootsuite", "kind": "IT, office", "city": "Canada", "country": "CA", "ats": "greenhouse", "token": "hootsuite"},
+    {"name": "Instacart", "kind": "IT, office", "city": "Canada", "country": "CA", "ats": "greenhouse", "token": "instacart"},
+    {"name": "CultureLink", "kind": "Office, community work", "city": "Toronto", "country": "CA", "site": "https://www.culturelink.ca/about-us/careers-placements/"},
+    {"name": "Randstad", "kind": "Office (agency)", "city": "Toronto", "country": "CA", "site": "https://www.randstad.ca/jobs/q-administrative/ontario/toronto/"},
+    {"name": "Robert Half", "kind": "Office (agency)", "city": "Toronto", "country": "CA", "site": "https://www.roberthalf.com/ca/en/jobs/toronto-downtown-on/office-and-administrative"},
+    {"name": "Job Bank", "kind": "All kinds (Government of Canada)", "city": "Canada", "country": "CA", "site": "https://www.jobbank.gc.ca/jobsearch/"}
+  ]
+}
