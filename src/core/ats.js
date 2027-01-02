@@ -202,7 +202,7 @@ export const boardJobs = (b, data, company) =>
         ...r,
         title: clean(r.title),
         company: clean(company || r.company || name(b.token)),
-        city: clean(r.city),
+        city: clean(r.city).replace(/,(\s*,)+/g, ','), // "Bengaluru, , India"
         mode: workMode(r.mode, r.city, r.title),
         // The title counts only when the place says nothing: "Manager, Canada and West" can sit in New York
         country: home([countryOf(r.city), r.country]) || countryOf(r.title),

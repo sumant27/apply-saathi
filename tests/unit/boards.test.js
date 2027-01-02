@@ -14,7 +14,7 @@ test('a large company on SmartRecruiters is asked only for India and Canada, pag
       id: `${q.get('country')}${from + i}`,
       name: `Engineer ${from + i}`,
       company: { name: 'Bosch Group' },
-      location: { city: 'Pune', country: q.get('country'), fullLocation: '' }
+      location: { city: 'Pune', country: q.get('country'), fullLocation: 'Pune, , India' }
     }));
     return new Response(JSON.stringify({ content }), { headers: { 'content-type': 'application/json' } });
   };
@@ -23,4 +23,5 @@ test('a large company on SmartRecruiters is asked only for India and Canada, pag
   assert.equal(jobs.length, 136);
   assert.equal(homeJobs(jobs).length, 136);
   assert.equal(jobs[0].company, 'Bosch Group');
+  assert.equal(jobs[0].city, 'Pune, India');
 });
